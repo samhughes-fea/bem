@@ -21,7 +21,7 @@ from bem.losses import axial_induction, prandtl_factor
 
 def _outer(*, hub: float = 2.0, tip: float = 20.0) -> OuterShape:
     return OuterShape(
-        z_m=(10.0, 18.0),
+        r_m=(10.0, 18.0),
         chord_m=(1.5, 0.8),
         twist_deg=(0.0, 0.0),
         aerofoil=("plate", "plate"),
@@ -104,7 +104,7 @@ def test_buhl_changes_a_high_induction_station() -> None:
     """A heavily loaded inboard station sits above k = 2/3; Buhl changes a."""
 
     outer = OuterShape(
-        z_m=(4.0,),
+        r_m=(4.0,),
         chord_m=(3.0,),
         twist_deg=(0.0,),
         aerofoil=("plate",),
@@ -137,7 +137,7 @@ def test_pitching_moment_is_taken_from_the_polar() -> None:
 
 def test_prandtl_without_hub_and_tip_is_refused() -> None:
     outer = OuterShape(
-        z_m=(10.0,), chord_m=(1.5,), twist_deg=(0.0,), aerofoil=("plate",))
+        r_m=(10.0,), chord_m=(1.5,), twist_deg=(0.0,), aerofoil=("plate",))
     with pytest.raises(ValueError, match="hub_radius_m and tip_radius_m"):
         aerodynamic_load_case(outer, _point(), _polar(0.0, 0.04, 0.0), loss_model=LOSS_PRANDTL)
 
@@ -151,7 +151,7 @@ def test_unknown_loss_model_is_refused() -> None:
 def test_hub_and_tip_must_cover_the_stations() -> None:
     with pytest.raises(ValueError, match="between the hub radius and the tip radius"):
         OuterShape(
-            z_m=(10.0, 18.0),
+            r_m=(10.0, 18.0),
             chord_m=(1.5, 0.8),
             twist_deg=(0.0, 0.0),
             aerofoil=("plate", "plate"),

@@ -12,13 +12,15 @@ This is blade-element momentum, with the section polars and chordwise pressure i
 
 ## Blade frame
 
-`z` is the distance from the rotor axis, in metres. At zero pitch and zero twist, `x` runs along the chord from leading edge to trailing edge and `y` points to the suction side.
+Forces are reported in the blade frame B of [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel), which defines the frames for every tool in the suite: `X` flapwise toward the suction side, `Y` edgewise from leading edge to trailing edge, `Z` along the span from root to tip, right-handed. B is pitched with the blade. bem has no blade root, so the span coordinate is `r`, the distance from the rotor axis in metres (along `Z`).
 
-Axial inflow lies along `+y` in that frame: the freestream meets the pressure side. Positive rotor speed moves the section nose-first, so the relative wind from rotation lies along `+x`.
+Axial inflow lies along `+X`: the freestream meets the pressure side. Positive rotor speed moves the section nose-first, so the relative wind from rotation lies along `+Y`.
 
-Positive twist and positive pitch rotate the nose toward the axial inflow. Both are subtracted from the inflow angle. Pitch also rotates the blade frame about the span. Twist changes the angle of attack and does not rotate the frame the forces are reported in.
+Positive twist and positive pitch rotate the nose toward the axial inflow, the same sense as the kernel's twist. Both are subtracted from the inflow angle. Pitch also rotates B about the span, turning `+Y` toward `+X`. Twist changes the angle of attack and does not rotate the frame the forces are reported in.
 
-Lift and drag are the section forces perpendicular to and along the relative wind. The load case reports those magnitudes and their resultant, `force_x_n_per_m` and `force_y_n_per_m`, in the blade frame. Pitch moment is per unit span, positive nose-up, and is `0.5 ρ W² c² Cm` from the polar.
+Lift and drag are the section forces perpendicular to and along the relative wind. The load case reports those magnitudes and their resultant in B: `force_X_n_per_m` (flapwise) and `force_Y_n_per_m` (edgewise). Pitch moment is per unit span, positive nose-up (a moment about `+Z`, turning the leading edge toward the suction side), and is `0.5 ρ W² c² Cm` from the polar.
+
+Before B, the blade frame was labelled in the kernel's Cartesian order: `z_m`, and `x` along the chord, `y` to the suction side. `z_m` on the outer shape and the load case, and `force_x_n_per_m` and `force_y_n_per_m` on the load case, still read as deprecated aliases of `r_m`, `force_Y_n_per_m` and `force_X_n_per_m`. The outer shape is built with `r_m=`.
 
 The default balance is the steady annular momentum solution, with no tip loss, hub loss or turbulent-wake correction. `loss_model="prandtl"` applies Prandtl tip and hub loss. `loss_model="prandtl_buhl"` applies that loss and Buhl's high-induction correction. Neither is the default. Those variants need `hub_radius_m` and `tip_radius_m` on the outer shape. The loss factor at each station is stored on the load case.
 
@@ -60,7 +62,7 @@ XFOIL is optional. `XfoilAnalysis` runs alpha sweeps and Cp distributions on uni
 from bem import Inflow, OperatingPoint, OuterShape, aerodynamic_load_case
 
 outer = OuterShape(
-    z_m=(10.0, 20.0),
+    r_m=(10.0, 20.0),
     chord_m=(1.5, 1.5),
     twist_deg=(0.0, 0.0),
     aerofoil=("plate", "plate"),

@@ -142,7 +142,7 @@ class _Recording(CpProvider):
 def test_load_case_carries_reynolds_and_cp_at_the_solved_alpha() -> None:
     r = np.linspace(3.0, 12.5, 6)
     labels = [f"s{i}" for i in range(6)]
-    shape = OuterShape(z_m=r, chord_m=np.linspace(1.4, 0.6, 6), twist_deg=np.linspace(15, 2, 6),
+    shape = OuterShape(r_m=r, chord_m=np.linspace(1.4, 0.6, 6), twist_deg=np.linspace(15, 2, 6),
                        aerofoil=labels, hub_radius_m=2.5, tip_radius_m=13.0)
     polars = StationPolars([3.0, 12.5], [thin_aerofoil_polar(), thin_aerofoil_polar()])
     point = OperatingPoint(Inflow(2.5, 1025.0, 1.08e-3), 1.0, 0.0, 3)
@@ -164,7 +164,7 @@ def test_load_case_carries_reynolds_and_cp_at_the_solved_alpha() -> None:
 
 
 def test_pressure_needs_viscosity() -> None:
-    shape = OuterShape(z_m=(5.0,), chord_m=(1.0,), twist_deg=(5.0,), aerofoil=("a",))
+    shape = OuterShape(r_m=(5.0,), chord_m=(1.0,), twist_deg=(5.0,), aerofoil=("a",))
     with pytest.raises(ValueError, match="viscosity"):
         aerodynamic_load_case(shape, OperatingPoint(Inflow(2.5, 1025.0), 1.0, 0.0, 3),
                               lambda name, alpha: (1.0, 0.01, 0.0),

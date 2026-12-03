@@ -1,4 +1,9 @@
-"""Blade-element momentum loads in the blade frame.
+"""Blade-element momentum loads in the blade frame B.
+
+Section forces are reported in the geometry kernel's blade frame B: ``X``
+flapwise toward the suction side, ``Y`` edgewise toward the trailing edge,
+``Z`` along the span, right-handed. B is pitched with the blade and is not
+turned by the section twist. ``r`` is the distance from the rotor axis.
 
 The default momentum balance is the steady annular solution: no tip loss, no
 hub loss and no turbulent-wake correction. Prandtl tip and hub loss, and the
@@ -19,8 +24,10 @@ residual (:mod:`bem.ning`) instead of raising.
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
@@ -37,7 +44,7 @@ from bem.stage_log import stage
 
 SectionPolar = Callable[[str, float], tuple[float, float, float]]
 
-# Half-step iteration contracts linearly. At the RM1 station z = 2.35 m the
+# Half-step iteration contracts linearly. At the RM1 station r = 2.35 m the
 # residual is still just above 1e-12 after 80 steps, and the fixed point is
 # an ordinary annular balance. 400 steps let that contraction finish. A
 # residual that never settles still raises the same non-convergence error.
@@ -58,8 +65,8 @@ FALLBACKS = (FALLBACK_NONE, FALLBACK_NING)
 class Inflow:
     """Axial freestream.
 
-    ``speed_m_s`` is the axial speed. In the zero-pitch blade frame it points
-    along ``+y``, from the pressure side toward the suction side.
+    ``speed_m_s`` is the axial speed. In the zero-pitch blade frame B it points
+    along ``+X``, from the pressure side toward the suction side.
     ``dynamic_viscosity_pa_s`` gives the section Reynolds number
     ``ρ W c / μ`` on the load case; chordwise pressure needs it.
     """
@@ -168,7 +175,7 @@ class OperatingPoint:
 class OuterShape:
     """Chord, twist and aerofoil at radial stations.
 
-    ``z_m`` is the distance from the rotor axis, in metres, strictly
+    ``r_m`` is the distance from the rotor axis, in metres, strictly
     increasing. ``twist_deg`` is positive when it rotates the nose toward the
     axial inflow (it is subtracted from the inflow angle). ``aerofoil`` is the
     label passed to the section polar at that station. ``hub_radius_m`` and
@@ -177,7 +184,7 @@ class OuterShape:
     totals (:func:`bem.rotor.rotor_loads`) need it and the tip radius.
     """
 
-    z_m: Sequence[float]
+    r_m: Sequence[float]
     chord_m: Sequence[float]
     twist_deg: Sequence[float]
     aerofoil: Sequence[str]
@@ -186,7 +193,7 @@ class OuterShape:
     width_m: Sequence[float] | None = None
 
     def __post_init__(self) -> None:
-        z = tuple(_finite("z", value) for value in self.z_m)
+        z = tuple(_finite("r", value) for value in self.r_m)
         chord = tuple(_finite("chord", value) for value in self.chord_m)
         twist = tuple(_finite("twist", value) for value in self.twist_deg)
         aerofoil = tuple(self.aerofoil)
@@ -194,11 +201,11 @@ class OuterShape:
         if n < 1:
             raise ValueError("outer shape needs at least one station")
         if not (len(chord) == len(twist) == len(aerofoil) == n):
-            raise ValueError("z, chord, twist and aerofoil must have the same length")
+            raise ValueError("r, chord, twist and aerofoil must have the same length")
         if any(value <= 0.0 for value in z):
-            raise ValueError("z must be the positive distance from the rotor axis")
+            raise ValueError("r must be the positive distance from the rotor axis")
         if n > 1 and any(b <= a for a, b in zip(z, z[1:])):
-            raise ValueError("z must be strictly increasing")
+            raise ValueError("r must be strictly increasing")
         if any(value <= 0.0 for value in chord):
             raise ValueError("chord must be positive")
         if any(not isinstance(name, str) or not name.strip() for name in aerofoil):
@@ -212,12 +219,15 @@ class OuterShape:
             if any(value <= 0.0 for value in width):
                 raise ValueError("width must be positive")
         object.__setattr__(self, "width_m", width)
-        object.__setattr__(self, "z_m", z)
+        object.__setattr__(self, "r_m", z)
         object.__setattr__(self, "chord_m", chord)
         object.__setattr__(self, "twist_deg", twist)
         object.__setattr__(self, "aerofoil", aerofoil)
         object.__setattr__(self, "hub_radius_m", hub)
         object.__setattr__(self, "tip_radius_m", tip)
+
+    def __getattr__(self, name: str) -> Any:
+        return _deprecated_alias(self, name)
 
 
 @dataclass(frozen=True)
@@ -225,9 +235,11 @@ class AerodynamicLoadCase:
     """Distributed aerodynamic load at the outer-shape stations.
 
     Lift and drag are section forces per unit span, perpendicular to and along
-    the relative wind. ``force_x_n_per_m`` and ``force_y_n_per_m`` are that
-    resultant in the blade frame. Pitch moment is per unit span, positive
-    nose-up (the same sense as positive pitch).
+    the relative wind. ``force_X_n_per_m`` (flapwise, toward the suction
+    side) and ``force_Y_n_per_m`` (edgewise, toward the trailing edge) are
+    that resultant in the blade frame B. Pitch moment is per unit span,
+    positive nose-up: a moment about ``+Z`` in B, which turns the leading edge
+    toward the suction side.
 
     ``normal_force_n_per_m`` and ``tangential_force_n_per_m`` are the same
     resultant in the rotor plane, per blade: along the rotor axis (thrust,
@@ -252,12 +264,12 @@ class AerodynamicLoadCase:
     """
 
     operating_point: OperatingPoint
-    z_m: np.ndarray
+    r_m: np.ndarray
     lift_n_per_m: np.ndarray
     drag_n_per_m: np.ndarray
     pitch_moment_nm_per_m: np.ndarray
-    force_x_n_per_m: np.ndarray
-    force_y_n_per_m: np.ndarray
+    force_X_n_per_m: np.ndarray
+    force_Y_n_per_m: np.ndarray
     inflow_angle_rad: np.ndarray
     angle_of_attack_rad: np.ndarray
     axial_induction: np.ndarray
@@ -281,7 +293,7 @@ class AerodynamicLoadCase:
             raise ValueError(f"loss_model must be one of {list(LOSS_MODELS)}")
         if self.fallback not in FALLBACKS:
             raise ValueError(f"fallback must be one of {list(FALLBACKS)}")
-        shape = np.asarray(self.z_m).shape
+        shape = np.asarray(self.r_m).shape
         if self.loss_factor is None:
             object.__setattr__(self, "loss_factor", np.ones(shape, dtype=np.float64))
         history = tuple(np.asarray(item, dtype=np.float64) for item in self.convergence_history)
@@ -312,6 +324,28 @@ class AerodynamicLoadCase:
                 self, name,
                 np.zeros(shape, dtype=bool) if flags is None else np.asarray(flags, dtype=bool))
 
+    def __getattr__(self, name: str) -> Any:
+        return _deprecated_alias(self, name)
+
+
+#: names before the blade frame B (bem 0.2): old name -> (new name, note)
+_DEPRECATED = {
+    "z_m": ("r_m", "the distance from the rotor axis is r"),
+    "force_x_n_per_m": ("force_Y_n_per_m", "the old x is B's Y, edgewise toward the trailing edge"),
+    "force_y_n_per_m": ("force_X_n_per_m", "the old y is B's X, flapwise toward the suction side"),
+}
+
+
+def _deprecated_alias(owner: object, name: str) -> Any:
+    """Read a renamed attribute under its old name, with a DeprecationWarning."""
+
+    if name in _DEPRECATED:
+        new, note = _DEPRECATED[name]
+        warnings.warn(f"{type(owner).__name__}.{name} is deprecated; use {new} ({note})",
+                      DeprecationWarning, stacklevel=3)
+        return getattr(owner, new)
+    raise AttributeError(f"{type(owner).__name__!r} object has no attribute {name!r}")
+
 
 def aerodynamic_load_case(
     outer_shape: OuterShape,
@@ -327,7 +361,7 @@ def aerodynamic_load_case(
     Parameters
     ----------
     outer_shape
-        Chord, twist and aerofoil along the span. ``z`` is the radius.
+        Chord, twist and aerofoil along the span. ``r`` is the radius.
         Prandtl loss also needs ``hub_radius_m`` and ``tip_radius_m``.
     operating_point
         Axial inflow, rotor speed, collective pitch and blade count, and
@@ -357,14 +391,14 @@ def aerodynamic_load_case(
     Returns
     -------
     AerodynamicLoadCase
-        Lift, drag and pitch moment in the blade frame, with the operating
+        Lift, drag and pitch moment in the blade frame B, with the operating
         point, the solved induction, the loss factor and the induction
         iteration history at each station.
 
     Raises
     ------
     RuntimeError
-        ``relative velocity vanished at z = ...`` when the induction at a
+        ``relative velocity vanished at r = ...`` when the induction at a
         station cancels the relative wind. The error carries that station's
         ``axial_induction``, ``tangential_induction`` and ``radius``. The
         station is not returned as a load and is not dropped. Under
@@ -374,7 +408,7 @@ def aerodynamic_load_case(
 
     with stage("bem", "bem") as rec:
         if isinstance(outer_shape, OuterShape):
-            rec.set("stations", len(outer_shape.z_m))
+            rec.set("stations", len(outer_shape.r_m))
         return _aerodynamic_load_case(
             outer_shape, operating_point, polar, loss_model=loss_model, fallback=fallback,
             pressure=pressure)
@@ -402,12 +436,12 @@ def _aerodynamic_load_case(
     viscosity = operating_point.inflow.dynamic_viscosity_pa_s
     if pressure is not None and viscosity is None:
         raise ValueError("chordwise pressure needs the inflow's dynamic viscosity")
-    axial_speeds, tangential_speeds = operating_point.station_speeds(len(outer_shape.z_m))
+    axial_speeds, tangential_speeds = operating_point.station_speeds(len(outer_shape.r_m))
 
     rows = []
     histories: list[np.ndarray] = []
     for z, chord, twist, name, axial, tangential in zip(
-        outer_shape.z_m,
+        outer_shape.r_m,
         outer_shape.chord_m,
         outer_shape.twist_deg,
         outer_shape.aerofoil,
@@ -458,12 +492,12 @@ def _aerodynamic_load_case(
                     outer_shape.aerofoil, alpha, reynolds, normal, strict=True))
     return AerodynamicLoadCase(
         operating_point,
-        z_m=values[0],
+        r_m=values[0],
         lift_n_per_m=values[1],
         drag_n_per_m=values[2],
         pitch_moment_nm_per_m=values[3],
-        force_x_n_per_m=values[4],
-        force_y_n_per_m=values[5],
+        force_X_n_per_m=values[4],
+        force_Y_n_per_m=values[5],
         inflow_angle_rad=values[6],
         angle_of_attack_rad=values[7],
         axial_induction=values[8],
@@ -606,14 +640,14 @@ def _iterate(
         a = a + 0.5 * (step.a_target - a)
         a_prime = a_prime + 0.5 * (step.a_prime_target - a_prime)
     return done(None, RuntimeError(
-        f"blade-element momentum did not converge at z = {problem.radius}"))
+        f"blade-element momentum did not converge at r = {problem.radius}"))
 
 
 def _not_a_solution(radius: float, history: np.ndarray) -> RuntimeError:
     """The iteration settled on a stationary point that does not solve BEM."""
 
     failed = RuntimeError(
-        f"blade-element momentum settled on a point that is not a solution at z = {radius}")
+        f"blade-element momentum settled on a point that is not a solution at r = {radius}")
     failed.radius = radius  # type: ignore[attr-defined]
     if history.size:
         failed.axial_induction = float(history[-1, 0])  # type: ignore[attr-defined]
@@ -664,8 +698,8 @@ def _row(radius: float, solved: _Station, *, used_fallback: bool, free_stream: b
         solved.lift,
         solved.drag,
         solved.pitch_moment,
-        solved.force_x,
-        solved.force_y,
+        solved.force_X,
+        solved.force_Y,
         solved.inflow_angle,
         solved.angle_of_attack,
         solved.a_target,
@@ -684,8 +718,8 @@ class _Station:
     lift: float
     drag: float
     pitch_moment: float
-    force_x: float
-    force_y: float
+    force_X: float
+    force_Y: float
     inflow_angle: float
     angle_of_attack: float
     a_target: float
@@ -701,12 +735,12 @@ def _vanished_wind(
 ) -> RuntimeError:
     """The induction at ``radius`` cancelled the relative wind.
 
-    The message stays ``relative velocity vanished at z = ...``. Axial and
+    The message stays ``relative velocity vanished at r = ...``. Axial and
     tangential induction, and the radius, stay on the error so the failed
     station is still identifiable. Callers do not receive a load.
     """
 
-    failed = RuntimeError(f"relative velocity vanished at z = {radius}")
+    failed = RuntimeError(f"relative velocity vanished at r = {radius}")
     failed.radius = radius  # type: ignore[attr-defined]
     failed.axial_induction = axial_induction  # type: ignore[attr-defined]
     failed.tangential_induction = tangential_induction  # type: ignore[attr-defined]
@@ -747,19 +781,21 @@ def _momentum_step(problem: _Problem, a: float, a_prime: float, *,
     dynamic_pressure = 0.5 * problem.density * relative_squared
     lift = dynamic_pressure * problem.chord * cl
     drag = dynamic_pressure * problem.chord * cd
-    force_x_rotor = drag * cos_phi - lift * sin_phi
-    force_y_rotor = drag * sin_phi + lift * cos_phi
-    # Positive pitch rotates blade +x (leading edge to trailing edge) toward +y.
+    # In the rotor plane: edgewise along the relative wind from rotation,
+    # flapwise along the axial inflow.
+    edge_rotor = drag * cos_phi - lift * sin_phi
+    flap_rotor = drag * sin_phi + lift * cos_phi
+    # Positive pitch turns B's +Y (leading edge to trailing edge) toward +X.
     cosine = math.cos(math.radians(problem.pitch_deg))
     sine = math.sin(math.radians(problem.pitch_deg))
-    force_x = cosine * force_x_rotor + sine * force_y_rotor
-    force_y = -sine * force_x_rotor + cosine * force_y_rotor
+    force_Y = cosine * edge_rotor + sine * flap_rotor
+    force_X = -sine * edge_rotor + cosine * flap_rotor
     return _Station(
         lift=lift,
         drag=drag,
         pitch_moment=dynamic_pressure * problem.chord * problem.chord * cm,
-        force_x=force_x,
-        force_y=force_y,
+        force_X=force_X,
+        force_Y=force_Y,
         inflow_angle=inflow_angle,
         angle_of_attack=angle_of_attack,
         a_target=a_target,
@@ -789,21 +825,21 @@ def _induction_targets(
 
     swirl_denominator = 4.0 * factor * sin_phi * cos_phi - solidity * tangent
     if abs(swirl_denominator) < 1e-14:
-        raise RuntimeError(f"momentum balance is singular at z = {radius}")
+        raise RuntimeError(f"momentum balance is singular at r = {radius}")
     a_prime = solidity * tangent / swirl_denominator
     if loss_model == LOSS_PRANDTL_BUHL:
         axial_weight = 4.0 * factor * sin_phi * sin_phi
         if abs(axial_weight) < 1e-14:
-            raise RuntimeError(f"momentum balance is singular at z = {radius}")
+            raise RuntimeError(f"momentum balance is singular at r = {radius}")
         k = solidity * normal / axial_weight
         a = axial_induction(k, factor, buhl=True)
     else:
         axial_denominator = 4.0 * factor * sin_phi * sin_phi + solidity * normal
         if abs(axial_denominator) < 1e-14:
-            raise RuntimeError(f"momentum balance is singular at z = {radius}")
+            raise RuntimeError(f"momentum balance is singular at r = {radius}")
         a = solidity * normal / axial_denominator
     if not math.isfinite(a) or not math.isfinite(a_prime):
-        raise RuntimeError(f"momentum balance is singular at z = {radius}")
+        raise RuntimeError(f"momentum balance is singular at r = {radius}")
     return a, a_prime
 
 

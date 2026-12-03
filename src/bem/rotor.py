@@ -53,8 +53,8 @@ def rotor_loads(case: AerodynamicLoadCase, outer_shape: OuterShape) -> RotorLoad
         raise ValueError("rotor totals need width_m on the outer shape")
     if outer_shape.tip_radius_m is None:
         raise ValueError("rotor totals need tip_radius_m on the outer shape")
-    radius = np.asarray(outer_shape.z_m, dtype=np.float64)
-    if radius.shape != case.z_m.shape or not np.array_equal(radius, case.z_m):
+    radius = np.asarray(outer_shape.r_m, dtype=np.float64)
+    if radius.shape != case.r_m.shape or not np.array_equal(radius, case.r_m):
         raise ValueError("the load case was not solved at these outer-shape stations")
     width = np.asarray(outer_shape.width_m, dtype=np.float64)
     point = case.operating_point

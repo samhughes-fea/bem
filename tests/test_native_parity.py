@@ -43,7 +43,7 @@ def _polar(aerofoil: str, alpha_rad: float) -> tuple[float, float, float]:
 def _shape() -> OuterShape:
     n = len(ROTOR["r"])
     return OuterShape(
-        z_m=ROTOR["r"],
+        r_m=ROTOR["r"],
         chord_m=ROTOR["chord"],
         twist_deg=[math.degrees(t) for t in ROTOR["twist_rad"]],
         aerofoil=["stalled"] * n,

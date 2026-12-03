@@ -117,7 +117,7 @@ def solve_ning(station: NingStation) -> tuple[float, float, float]:
     Raises
     ------
     RuntimeError
-        ``no blade-element momentum root at z = ...`` when neither region
+        ``no blade-element momentum root at r = ...`` when neither region
         brackets a root.
     """
 
@@ -136,7 +136,7 @@ def solve_ning(station: NingStation) -> tuple[float, float, float]:
         f_high = brake_residual(high, station)
         if not (math.isfinite(f_low) and math.isfinite(f_high)) or f_low * f_high > 0.0:
             raise RuntimeError(
-                f"no blade-element momentum root at z = {station.radius}")
+                f"no blade-element momentum root at r = {station.radius}")
         phi = brent(lambda value: brake_residual(value, station), low, high)
     k, k_prime, factor, _ = _loading(phi, station)
     if phi > 0.0:
