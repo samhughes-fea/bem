@@ -8,7 +8,7 @@ The input is the outer shape along the span — chord, twist and aerofoil — to
 
 The output is an aerodynamic load case: distributed lift, drag and pitch moment in the blade frame, with the operating point recorded on the case.
 
-This is blade-element momentum only. There is no mesh, no structural stiffness and no rotor assembly. Shell meshes, the anisotropic section model and 1d-fem are not inputs and are not imported. Chord, twist and aerofoil are passed in as spanwise tables, so implicit-geometry-kernel is not a dependency.
+This is blade-element momentum, with the section polars and chordwise pressure it uses. There is no mesh, no structural stiffness and no rotor assembly. Shell meshes, the anisotropic section model and 1d-fem are not inputs and are not imported. Chord, twist and aerofoil are passed in as spanwise tables, so implicit-geometry-kernel is not a dependency.
 
 ## Blade frame
 
@@ -43,6 +43,16 @@ By default a station whose iteration fails raises. `fallback="ning"` instead sol
 `normal_force_n_per_m` and `tangential_force_n_per_m` on the load case are the section resultant in the rotor plane, per blade: along the rotor axis (`L cos φ + D sin φ`) and in the plane of rotation (`L sin φ − D cos φ`).
 
 `operating_point` stores the inflow, rotor speed, pitch and blade count. Inflow angle, angle of attack, induction, the loss factor and the induction iteration history are stored at each station. Each station history is `(n_iterations, 3)`: axial induction, tangential induction and residual. The pitching moment is taken from the polar's `Cm`.
+
+## Polars and chordwise pressure
+
+`Polar` is a table of `Cl`, `Cd` and `Cm` against angle of attack in radians. `ViternaExtrapolator` extends a polar to ±180° (Viterna–Corrigan to 90°, flat plate beyond). `Polar.cylinder()` is the circular root section and `Polar.blended` blends two tables, for example across the root transition. `StationPolars` holds polars at radii and interpolates the coefficients linearly in radius; `section_polar({label: radius})` gives the `(aerofoil, alpha)` callable the solver takes. `thin_aerofoil_polar()` is an analytic polar with Viterna stall for tests and studies without XFOIL.
+
+XFOIL is optional. `XfoilAnalysis` runs alpha sweeps and Cp distributions on unit-chord section coordinates the caller supplies (leading edge at the origin, upper trailing edge to lower trailing edge), with a JSON cache. `xfoil_polar` turns a sweep into a Viterna-extended `Polar`. bem never builds section geometry: the coordinates come from the caller.
+
+`aerodynamic_load_case(..., pressure=provider)` stores on the load case the chordwise Cp of each station at its solved angle of attack and Reynolds number (`ρ W c / μ`, which needs `Inflow(dynamic_viscosity_pa_s=...)`). Providers are `XfoilCpProvider` (XFOIL on the caller's coordinates, keyed by aerofoil label), `ThinAerofoilCpProvider` (thin-aerofoil loading that integrates to `cn`) and `StallAwareCpProvider` (a separated flat-plate shape beyond stall). The curves have no mesh: mapping them onto a surface belongs to the caller.
+
+`tests/test_polars_and_pressure.py` checks Viterna, the cylinder blend, spanwise interpolation and the Cp shapes against values recorded from the code tidalshell used to carry.
 
 ## Public API
 

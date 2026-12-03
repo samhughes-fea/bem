@@ -57,7 +57,7 @@ class StageSlot:
     def __init__(self) -> None:
         self._measures: dict[str, int | float | str] = {}
 
-    def set(self, name: str, value: int | float | str) -> None:
+    def set(self, name: str, value: float | str) -> None:
         if not isinstance(name, str) or not name or any(ch.isspace() for ch in name):
             raise ValueError("a measure name is a short token")
         if isinstance(value, bool) or not isinstance(value, (int, float, str)):
@@ -173,7 +173,7 @@ def _emit(package: str, name: str, started: float, started_cpu: float,
     cpu = time.process_time() - started_cpu
     report_stage(
         package, name, time.perf_counter() - started, error, started, depth,
-        cpu_seconds=cpu if cpu >= 0.0 else 0.0, measures=slot.snapshot(),
+        cpu_seconds=max(cpu, 0.0), measures=slot.snapshot(),
     )
 
 

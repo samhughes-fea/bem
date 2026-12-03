@@ -32,6 +32,7 @@ from bem.losses import (
     prandtl_factor,
 )
 from bem.ning import NingStation, solve_ning, windmill_residual
+from bem.pressure import CpCurve, CpProvider
 from bem.stage_log import stage
 
 SectionPolar = Callable[[str, float], tuple[float, float, float]]
@@ -59,10 +60,13 @@ class Inflow:
 
     ``speed_m_s`` is the axial speed. In the zero-pitch blade frame it points
     along ``+y``, from the pressure side toward the suction side.
+    ``dynamic_viscosity_pa_s`` gives the section Reynolds number
+    ``ρ W c / μ`` on the load case; chordwise pressure needs it.
     """
 
     speed_m_s: float
     density_kg_m3: float = 1.225
+    dynamic_viscosity_pa_s: float | None = None
 
     def __post_init__(self) -> None:
         speed = _finite("inflow speed", self.speed_m_s)
@@ -71,6 +75,11 @@ class Inflow:
             raise ValueError("inflow speed must be >= 0")
         if density <= 0.0:
             raise ValueError("density must be positive")
+        if self.dynamic_viscosity_pa_s is not None:
+            viscosity = _finite("dynamic viscosity", self.dynamic_viscosity_pa_s)
+            if viscosity <= 0.0:
+                raise ValueError("dynamic viscosity must be positive")
+            object.__setattr__(self, "dynamic_viscosity_pa_s", viscosity)
         object.__setattr__(self, "speed_m_s", speed)
         object.__setattr__(self, "density_kg_m3", density)
 
@@ -236,6 +245,10 @@ class AerodynamicLoadCase:
     ``free_stream`` stations outside the annular momentum domain, which carry
     the free-stream load with no induction. A parked rotor is not flagged as
     free stream: every station of it has no induction.
+
+    ``reynolds`` is ``ρ W c / μ`` at each station when the inflow has a
+    viscosity. ``pressure`` is the chordwise Cp of each station at its solved
+    angle of attack, when a pressure provider was given; empty otherwise.
     """
 
     operating_point: OperatingPoint
@@ -260,6 +273,8 @@ class AerodynamicLoadCase:
     used_fallback: np.ndarray | None = None
     free_stream: np.ndarray | None = None
     fallback: str = FALLBACK_NONE
+    reynolds: np.ndarray | None = None
+    pressure: tuple[CpCurve, ...] = ()
 
     def __post_init__(self) -> None:
         if self.loss_model not in LOSS_MODELS:
@@ -278,6 +293,10 @@ class AerodynamicLoadCase:
                     "each station history must have shape (n_iterations, 3): "
                     "axial induction, tangential induction, residual")
         object.__setattr__(self, "convergence_history", history)
+        curves = tuple(self.pressure)
+        if curves and len(curves) != shape[0]:
+            raise ValueError("pressure must have one curve per station")
+        object.__setattr__(self, "pressure", curves)
         phi = np.asarray(self.inflow_angle_rad, dtype=np.float64)
         lift = np.asarray(self.lift_n_per_m, dtype=np.float64)
         drag = np.asarray(self.drag_n_per_m, dtype=np.float64)
@@ -301,6 +320,7 @@ def aerodynamic_load_case(
     *,
     loss_model: str = LOSS_NONE,
     fallback: str = FALLBACK_NONE,
+    pressure: CpProvider | None = None,
 ) -> AerodynamicLoadCase:
     """Solve steady blade-element momentum at each outer-shape station.
 
@@ -329,6 +349,10 @@ def aerodynamic_load_case(
         and marks it in ``used_fallback``. Under ``ning`` an iteration that
         settles on a point that does not solve the BEM residual is also
         handed to the fallback.
+    pressure
+        Chordwise Cp at each station's solved angle of attack and Reynolds
+        number, from ``pressure.curve(aerofoil, alpha_deg, reynolds, cn)``
+        with ``cn = Cl cos α + Cd sin α``. Needs the inflow viscosity.
 
     Returns
     -------
@@ -352,7 +376,8 @@ def aerodynamic_load_case(
         if isinstance(outer_shape, OuterShape):
             rec.set("stations", len(outer_shape.z_m))
         return _aerodynamic_load_case(
-            outer_shape, operating_point, polar, loss_model=loss_model, fallback=fallback)
+            outer_shape, operating_point, polar, loss_model=loss_model, fallback=fallback,
+            pressure=pressure)
 
 
 def _aerodynamic_load_case(
@@ -362,6 +387,7 @@ def _aerodynamic_load_case(
     *,
     loss_model: str,
     fallback: str,
+    pressure: CpProvider | None,
 ) -> AerodynamicLoadCase:
     if not isinstance(outer_shape, OuterShape):
         raise TypeError("outer_shape must be an OuterShape")
@@ -373,6 +399,9 @@ def _aerodynamic_load_case(
     if fallback not in FALLBACKS:
         raise ValueError(f"fallback must be one of {list(FALLBACKS)}")
     hub, tip = _loss_extents(outer_shape, model)
+    viscosity = operating_point.inflow.dynamic_viscosity_pa_s
+    if pressure is not None and viscosity is None:
+        raise ValueError("chordwise pressure needs the inflow's dynamic viscosity")
     axial_speeds, tangential_speeds = operating_point.station_speeds(len(outer_shape.z_m))
 
     rows = []
@@ -413,6 +442,20 @@ def _aerodynamic_load_case(
     columns = list(zip(*rows, strict=True))
     values = [np.asarray(column, dtype=np.float64) for column in columns[:14]]
     flags = [np.asarray(column, dtype=bool) for column in columns[14:16]]
+    reynolds = None
+    curves: tuple[CpCurve, ...] = ()
+    if viscosity is not None:
+        reynolds = (operating_point.inflow.density_kg_m3 * values[11]
+                    * np.asarray(outer_shape.chord_m) / viscosity)
+    if pressure is not None:
+        assert reynolds is not None
+        alpha = values[7]
+        normal = values[12] * np.cos(alpha) + values[13] * np.sin(alpha)
+        with stage("bem", "pressure"):
+            curves = tuple(
+                pressure.curve(name, math.degrees(float(al)), float(re), float(cn))
+                for name, al, re, cn in zip(
+                    outer_shape.aerofoil, alpha, reynolds, normal, strict=True))
     return AerodynamicLoadCase(
         operating_point,
         z_m=values[0],
@@ -434,6 +477,8 @@ def _aerodynamic_load_case(
         used_fallback=flags[0],
         free_stream=flags[1],
         fallback=fallback,
+        reynolds=reynolds,
+        pressure=curves,
     )
 
 
