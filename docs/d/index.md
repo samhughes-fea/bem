@@ -1,0 +1,16 @@
+# D · Development
+
+How bem is developed. Rules shared by every tool repository (commits, labels,
+pull requests, releasing) are in the
+[repository guidelines](https://github.com/samhughes-fea/repository-guidelines/tree/main/standards)
+and are not restated here.
+
+| Key | Title |
+|---|---|
+| D1 | [Workflow, tests and documentation](D1_workflow.md) |
+
+```{toctree}
+:maxdepth: 1
+
+D1_workflow
+```
