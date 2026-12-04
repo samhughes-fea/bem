@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to this project are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+Nothing has been tagged yet; the first release collects everything below.
+
+### Added
+
+- Steady blade-element momentum load case: `aerodynamic_load_case` on an
+  `OuterShape` and an `OperatingPoint` (#1, #2, #3).
+- Prandtl tip and hub loss and Buhl's high-induction correction, as labelled loss
+  models; loss factors and the induction iteration history on each station (#5, #6).
+- Rotor states (parked, free stream, annular balance), Ning's fallback, sheared and
+  yawed inflow, rotor totals, polars with Viterna extrapolation, XFOIL sweeps and
+  chordwise pressure, with parity against the solver bem replaced (#8).
+- The U and D manual, published to GitHub Pages (#10).
+- The shared development standard: bem is a tool in layer 1 of the suite. Synced
+  workflows (PR title and authorship, labels, the shared tests, CodeQL, release),
+  issue forms, Dependabot, community files and the shared `AGENTS.md` block; the
+  documentation audit (manifest 2027-q2); `SCOPE.md`, `CONTRIBUTING.md`,
+  `RELEASING.md`, `CITATION.cff`, this changelog and README badges; ruff and mypy
+  settings, docstring coverage, doctests and a link check (#12).
+
+### Changed
+
+- **Breaking:** section forces are reported in the kernel's blade frame B
+  (`force_X_n_per_m` flapwise, `force_Y_n_per_m` edgewise, span `r_m`); the old
+  names read as deprecated aliases (#9).
+- The MIT licence is named in the PEP 639 form (#11).
+- `__version__` in `bem` is the one home of the version; `pyproject.toml` reads it.
+  Public text names no private repository (#12).

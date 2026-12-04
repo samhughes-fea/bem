@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "bem"
-version = "0.2.0"
+dynamic = ["version"]
 description = "Steady blade-element momentum loads from spanwise chord, twist and aerofoil"
 readme = "README.md"
 license = "MIT"
@@ -14,20 +14,30 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=1.24"]
 keywords = ["blade element momentum", "aerodynamics", "wind turbine", "rotor"]
 classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.11",
-    "Topic :: Scientific/Engineering",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Physics",
 ]
 
 [project.optional-dependencies]
 docs = ["sphinx>=7", "myst-parser>=3", "furo", "sphinx-copybutton"]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "build>=1.0", "twine>=5", "interrogate>=1.7"]
 
 [project.urls]
 Homepage = "https://github.com/samhughes-fea/bem"
+Documentation = "https://samhughes-fea.github.io/bem/"
 Repository = "https://github.com/samhughes-fea/bem"
 Issues = "https://github.com/samhughes-fea/bem/issues"
+Changelog = "https://github.com/samhughes-fea/bem/blob/main/CHANGELOG.md"
+
+[tool.setuptools.dynamic]
+version = { attr = "bem.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -36,6 +46,36 @@ include = ["bem*"]
 [tool.setuptools.package-data]
 bem = ["py.typed"]
 
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401"]
+
+[tool.mypy]
+# Typing levels: https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/typing.md
+python_version = "3.11"
+files = ["src/bem"]
+ignore_missing_imports = true
+show_error_codes = true
+check_untyped_defs = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+
+[tool.interrogate]
+# Docstring coverage of public functions, classes and methods: every one is documented.
+ignore-private = true
+ignore-semiprivate = true
+ignore-magic = true
+ignore-init-method = true
+ignore-nested-functions = true
+fail-under = 100
+verbose = 1
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = ["slow: takes over about 5 s; left out of the pull request fast lane"]

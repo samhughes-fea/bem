@@ -1,5 +1,5 @@
 {
- "source": "tidalshell src/aero/bem.py (BemSolver, relaxation 0.3, tolerance 1e-10) at wind commit 058e99d, before it was removed. Polar: tidalshell stalled_analytic_polar() (thin aerofoil, stall 12 deg, Viterna), interpolated linearly in alpha. Loss models: prandtl_buhl = PrandtlLoss + BuhlCorrection, prandtl = PrandtlLoss + NoCorrection, none = NoLoss + NoCorrection.",
+ "source": "the orchestrator's src/aero/bem.py (BemSolver, relaxation 0.3, tolerance 1e-10), before it was removed. Polar: the orchestrator's stalled_analytic_polar() (thin aerofoil, stall 12 deg, Viterna), interpolated linearly in alpha. Loss models: prandtl_buhl = PrandtlLoss + BuhlCorrection, prandtl = PrandtlLoss + NoCorrection, none = NoLoss + NoCorrection.",
  "polar": {
   "alpha": [
    -3.141592653589793,

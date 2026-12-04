@@ -61,6 +61,7 @@ class Polar:
         return np.interp(a, self.alpha, self.cl), np.interp(a, self.alpha, self.cd)
 
     def cm_at(self, alpha: np.ndarray | float) -> np.ndarray:
+        """``Cm`` interpolated linearly, constant beyond the table."""
         a = np.asarray(alpha, dtype=np.float64)
         return np.interp(a, self.alpha, np.asarray(self.cm))
 
@@ -87,7 +88,8 @@ class PolarExtrapolator(ABC):
     """Extends a measured or computed polar to the full ±180° range."""
 
     @abstractmethod
-    def extend(self, polar: Polar) -> Polar: ...
+    def extend(self, polar: Polar) -> Polar:
+        """The polar extended to the full ±180° range of angle of attack."""
 
 
 class ViternaExtrapolator(PolarExtrapolator):
@@ -115,6 +117,7 @@ class ViternaExtrapolator(PolarExtrapolator):
         return cl, cd
 
     def extend(self, polar: Polar) -> Polar:
+        """The polar extended to ±180° by Viterna–Corrigan, then a flat plate."""
         a, cl, cd = polar.alpha, polar.cl, polar.cd
         cm = np.asarray(polar.cm, dtype=np.float64)
         k_hi = int(np.argmax(cl))

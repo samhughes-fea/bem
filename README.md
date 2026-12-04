@@ -1,6 +1,19 @@
 # bem
 
+[![tests](https://github.com/samhughes-fea/bem/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/bem/actions/workflows/tests.yml)
+[![CodeQL](https://github.com/samhughes-fea/bem/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/bem/actions/workflows/codeql.yml)
+[![docs](https://github.com/samhughes-fea/bem/actions/workflows/docs.yml/badge.svg?branch=main)](https://samhughes-fea.github.io/bem/)
+[![docs audit](https://github.com/samhughes-fea/bem/actions/workflows/doc-audit.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/bem/actions/workflows/doc-audit.yml)
+[![release](https://img.shields.io/github/v/tag/samhughes-fea/bem?label=release&sort=semver)](https://github.com/samhughes-fea/bem/releases)
+[![python](https://img.shields.io/python/required-version-toml?tomlFilePath=https://raw.githubusercontent.com/samhughes-fea/bem/main/pyproject.toml)](pyproject.toml)
+[![licence](https://img.shields.io/github/license/samhughes-fea/bem?label=licence)](LICENSE)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+
 Steady blade-element momentum for one blade.
+
+**Documentation: <https://samhughes-fea.github.io/bem/>** (use and development
+manuals, and the API reference). What belongs here: [SCOPE.md](SCOPE.md); rules for
+changing it: [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contract
 
@@ -54,7 +67,7 @@ XFOIL is optional. `XfoilAnalysis` runs alpha sweeps and Cp distributions on uni
 
 `aerodynamic_load_case(..., pressure=provider)` stores on the load case the chordwise Cp of each station at its solved angle of attack and Reynolds number (`ρ W c / μ`, which needs `Inflow(dynamic_viscosity_pa_s=...)`). Providers are `XfoilCpProvider` (XFOIL on the caller's coordinates, keyed by aerofoil label), `ThinAerofoilCpProvider` (thin-aerofoil loading that integrates to `cn`) and `StallAwareCpProvider` (a separated flat-plate shape beyond stall). The curves have no mesh: mapping them onto a surface belongs to the caller.
 
-`tests/test_polars_and_pressure.py` checks Viterna, the cylinder blend, spanwise interpolation and the Cp shapes against values recorded from the code tidalshell used to carry.
+`tests/test_polars_and_pressure.py` checks Viterna, the cylinder blend, spanwise interpolation and the Cp shapes against values recorded from the code the orchestrator used to carry.
 
 ## Public API
 
@@ -84,10 +97,10 @@ case = aerodynamic_load_case(outer, point, polar)
 # case = aerodynamic_load_case(outer, point, polar, fallback="ning")
 ```
 
-`tests/test_native_parity.py` checks the solver against the BEM tidalshell used to carry, on uniform, pitched, sheared and yawed inflow, parked rotors, heavily loaded stations and the propeller-brake state. Station loads and rotor totals agree to a relative 1e-7.
+`tests/test_native_parity.py` checks the solver against the BEM the orchestrator used to carry, on uniform, pitched, sheared and yawed inflow, parked rotors, heavily loaded stations and the propeller-brake state. Station loads and rotor totals agree to a relative 1e-7.
 
 A polar may use `alpha_rad`. `Cm` is about the polar reference axis. The solver does not replace it with zero.
 
 ## Licence
 
-MIT, the same licence as [samhughes-fea/1d-fem](https://github.com/samhughes-fea/1d-fem).
+MIT, see [LICENSE](LICENSE).

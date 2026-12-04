@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "bem: steady blade-element momentum loads"
+type: software
+authors:
+  - family-names: Hughes
+    given-names: Sam
+version: 0.2.0
+license: MIT
+repository-code: "https://github.com/samhughes-fea/bem"
+url: "https://samhughes-fea.github.io/bem/"
+abstract: >-
+  Steady blade-element momentum for one blade: chord, twist and aerofoil along the
+  span, with the inflow, rotor speed and pitch, give distributed lift, drag and
+  pitch moment in the blade frame, rotor totals, section polars and chordwise
+  pressure.
+keywords:
+  - blade element momentum
+  - aerodynamics
+  - wind turbine
+  - tidal turbine
+  - rotor

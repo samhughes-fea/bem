@@ -1,4 +1,4 @@
-"""bem reproduces the BEM solver tidalshell used to carry.
+"""bem reproduces the BEM solver the orchestrator used to carry.
 
 ``data/native_bem_parity.json`` records that solver (relaxed fixed point,
 Ning's fallback, parked rotor, free-stream annuli, rotor totals) on one

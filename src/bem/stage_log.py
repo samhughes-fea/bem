@@ -58,6 +58,7 @@ class StageSlot:
         self._measures: dict[str, int | float | str] = {}
 
     def set(self, name: str, value: float | str) -> None:
+        """Record one measure: a finite number, or the solver name as a short token."""
         if not isinstance(name, str) or not name or any(ch.isspace() for ch in name):
             raise ValueError("a measure name is a short token")
         if isinstance(value, bool) or not isinstance(value, (int, float, str)):
@@ -77,6 +78,7 @@ class StageSlot:
         self._measures[name] = int(value)
 
     def snapshot(self) -> Mapping[str, int | float | str]:
+        """The measures recorded so far, as a read-only copy."""
         return MappingProxyType(dict(self._measures))
 
 
@@ -208,6 +210,7 @@ class StageCollector(logging.Handler):
         self.reports: list[StageReport] = []
 
     def emit(self, record: logging.LogRecord) -> None:
+        """Keep one stage report; other records are ignored."""
         name = getattr(record, "stage_name", None)
         seconds = getattr(record, "stage_seconds", None)
         if not isinstance(name, str):
@@ -257,6 +260,7 @@ class StagePrinter(logging.Handler):
         super().__init__(level=STAGE)
 
     def emit(self, record: logging.LogRecord) -> None:
+        """Print one stage report as a line; other records are ignored."""
         name = getattr(record, "stage_name", None)
         seconds = getattr(record, "stage_seconds", None)
         if not isinstance(name, str):

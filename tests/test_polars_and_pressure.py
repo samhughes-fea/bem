@@ -1,6 +1,6 @@
 """Polars, XFOIL parsing and chordwise pressure.
 
-``data/native_polar_parity.json`` records the polar and Cp code tidalshell
+``data/native_polar_parity.json`` records the polar and Cp code the orchestrator
 used to carry (Viterna, the root-cylinder blend, spanwise interpolation, the
 thin-aerofoil and stall-aware Cp shapes); bem must reproduce it.
 """

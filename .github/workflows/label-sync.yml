@@ -1,0 +1,35 @@
+# Synced from the shared development standard 0.2.1. Edit it there, not here.
+name: label-sync
+
+# Applies the shared labels, an `area:` label per scope and the repository's own
+# labels, and deletes any other label. The values come from the guidelines'
+# repos.yml; change them there. It runs when the sync changes this file (a new
+# scope, or a change to the shared labels moving the pin below), and weekly to
+# remove labels made by hand.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/label-sync.yml"]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  sync:
+    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-label-sync.yml@e783e929ae70815a730569b5a815267aeae87401 # pinned by the sync
+    with:
+      guidelines-ref: "e783e929ae70815a730569b5a815267aeae87401"
+      areas: |
+        {
+          "load": "Outer shape, operating point, the load case and the annular balance (load.py)",
+          "losses": "Tip and hub loss and the high-induction correction (losses.py)",
+          "ning": "Ning's guaranteed-convergence fallback (ning.py)",
+          "rotor": "Rotor thrust, torque, power and coefficients (rotor.py)",
+          "polars": "Section polars, extrapolation and XFOIL (polars.py, xfoil.py)",
+          "pressure": "Chordwise pressure coefficient (pressure.py)",
+          "stage-log": "Stage timing log (stage_log.py)"
+        }
+      labels: "[]"

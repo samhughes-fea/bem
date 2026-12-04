@@ -31,6 +31,7 @@ class XfoilError(RuntimeError):
 
 @dataclass(frozen=True)
 class XfoilPolar:
+    """An XFOIL polar sweep: angle of attack in degrees with ``Cl``, ``Cd`` and ``Cm``."""
     alpha_deg: FloatArray
     cl: FloatArray
     cd: FloatArray
@@ -74,6 +75,7 @@ class XfoilScriptBuilder:
 
     def polar(self, coord_file: str, re: float, ncrit: float, alpha_min: float,
               alpha_max: float, step: float, polar_file: str) -> str:
+        """The keystroke script for an alpha sweep from 0 up to ``alpha_max``, then down to ``alpha_min``."""
         lines = self._preamble(coord_file, re, ncrit)
         lines += ["PACC", polar_file, "",
                   f"ASEQ 0 {alpha_max:g} {step:g}", "INIT",
@@ -103,6 +105,7 @@ class XfoilOutputParser:
     """Parses XFOIL polar (PACC) and CPWR files."""
 
     def parse_polar(self, text: str) -> XfoilPolar:
+        """The converged points of a polar (PACC) file, sorted by angle and without repeats."""
         rows = []
         started = False
         for line in text.splitlines():
@@ -125,6 +128,7 @@ class XfoilOutputParser:
         return XfoilPolar(a[:, 0], a[:, 1], a[:, 2], a[:, 4])
 
     def parse_cp(self, text: str, alpha: float) -> XfoilCp:
+        """The Cp distribution of a CPWR file at ``alpha`` degrees."""
         rows = []
         for line in text.splitlines():
             s = line.strip()
@@ -152,9 +156,11 @@ class XfoilRunner:
 
     @property
     def available(self) -> bool:
+        """Whether the XFOIL executable exists."""
         return bool(self.executable) and Path(str(self.executable)).exists()
 
     def run(self, script: str, workdir: Path) -> str:
+        """XFOIL's standard output for ``script``, run in ``workdir``; raises ``XfoilError`` when XFOIL is missing or times out."""
         if not self.available:
             raise XfoilError("XFOIL executable not found (set XFOIL_PATH)")
         try:
@@ -174,17 +180,20 @@ class XfoilCache:
 
     @staticmethod
     def key(coords: FloatArray, *args: object) -> str:
+        """A short hash of the coordinates (to 7 decimals) and the request arguments."""
         h = hashlib.sha256(np.round(coords, 7).tobytes())
         h.update(json.dumps([str(a) for a in args]).encode())
         return h.hexdigest()[:20]
 
     def get(self, key: str) -> dict[str, list[float]] | None:
+        """The cached entry for ``key``, or ``None`` when there is no cache or no entry."""
         if self.root is None:
             return None
         f = self.root / f"{key}.json"
         return json.loads(f.read_text()) if f.exists() else None
 
     def put(self, key: str, data: dict[str, object]) -> None:
+        """Store ``data`` under ``key``; does nothing without a cache directory."""
         if self.root is None:
             return
         self.root.mkdir(parents=True, exist_ok=True)
@@ -211,6 +220,7 @@ class XfoilAnalysis:
 
     def polar(self, coords: FloatArray, re: float, ncrit: float, alpha_min: float,
               alpha_max: float, step: float) -> XfoilPolar:
+        """An alpha sweep on ``coords`` at Reynolds number ``re`` and ``ncrit``, from the cache when it has one."""
         key = self.cache.key(coords, "polar", re, ncrit, alpha_min, alpha_max, step)
         hit = self.cache.get(key)
         if hit is not None:
