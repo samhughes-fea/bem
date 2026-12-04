@@ -19,9 +19,9 @@ jobs:
     permissions:
       contents: write # the findings branch
       pull-requests: write # the findings pull request
-    uses: samhughes-fea/repository-guidelines/.github/workflows/doc-audit.yml@4c751425e64c7ecf0f65fdbcb1306b81a3f69550 # doc-v0.3.0
+    uses: samhughes-fea/repository-guidelines/.github/workflows/doc-audit.yml@a15aea9fecba29773eece7bec84fd8389e053e34 # doc-v0.5.1
     with:
-      ref: 4c751425e64c7ecf0f65fdbcb1306b81a3f69550 # doc-v0.3.0
+      ref: a15aea9fecba29773eece7bec84fd8389e053e34 # doc-v0.5.1
       policy: .docs-policy.yml
       store: .docs-findings
     secrets:
