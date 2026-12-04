@@ -46,6 +46,7 @@ class CpCurve:
 
     @property
     def cp_min(self) -> float:
+        """The lowest Cp on either face."""
         return float(min(self.cp_upper.min(), self.cp_lower.min()))
 
 
@@ -53,7 +54,8 @@ class CpProvider(ABC):
     """Chordwise Cp of the section labelled ``aerofoil`` at ``alpha_deg``."""
 
     @abstractmethod
-    def curve(self, aerofoil: str, alpha_deg: float, reynolds: float, cn: float) -> CpCurve: ...
+    def curve(self, aerofoil: str, alpha_deg: float, reynolds: float, cn: float) -> CpCurve:
+        """The chordwise Cp at ``alpha_deg``, Reynolds number ``reynolds`` and normal force ``cn``."""
 
 
 class XfoilCpProvider(CpProvider):
@@ -70,6 +72,7 @@ class XfoilCpProvider(CpProvider):
         self.analysis = analysis or XfoilAnalysis()
 
     def curve(self, aerofoil: str, alpha_deg: float, reynolds: float, cn: float) -> CpCurve:
+        """XFOIL's Cp on the coordinates of ``aerofoil``; raises ``ValueError`` for an unknown label."""
         try:
             coords = self.sections[aerofoil]
         except KeyError as exc:
@@ -89,6 +92,7 @@ class ThinAerofoilCpProvider(CpProvider):
     """
 
     def curve(self, aerofoil: str, alpha_deg: float, reynolds: float, cn: float) -> CpCurve:
+        """The thin-aerofoil Cp shape scaled to ``cn``, on 201 cosine-spaced points."""
         x = 0.5 * (1 - np.cos(np.linspace(0.0, np.pi, 201)))
         xs = np.maximum(x, 2e-3)
         dcp = 2.0 * cn / np.pi * np.sqrt((1.0 - xs) / xs)
@@ -119,6 +123,7 @@ class StallAwareCpProvider(CpProvider):
         self.leeward = leeward
 
     def curve(self, aerofoil: str, alpha_deg: float, reynolds: float, cn: float) -> CpCurve:
+        """The attached provider's curve within stall, else the separated shape scaled to ``cn``."""
         wrapped = (alpha_deg + 180.0) % 360.0 - 180.0
         if abs(wrapped) <= self.stall_deg:
             return self.attached.curve(aerofoil, alpha_deg, reynolds, cn)

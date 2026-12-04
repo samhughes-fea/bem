@@ -404,6 +404,16 @@ def aerodynamic_load_case(
         station is not returned as a load and is not dropped. Under
         ``fallback="ning"`` this is raised only when Ning's residual has no
         root either.
+
+    Examples
+    --------
+    >>> outer = OuterShape(r_m=(10.0, 20.0), chord_m=(1.5, 1.5), twist_deg=(0.0, 0.0),
+    ...                    aerofoil=("plate", "plate"))
+    >>> point = OperatingPoint(inflow=Inflow(speed_m_s=8.0, density_kg_m3=1.25),
+    ...                        rotor_speed_rad_s=1.2, pitch_deg=0.0, n_blades=3)
+    >>> case = aerodynamic_load_case(outer, point, lambda aerofoil, alpha: (0.0, 0.04, 0.02))
+    >>> len(case.force_X_n_per_m)
+    2
     """
 
     with stage("bem", "bem") as rec:

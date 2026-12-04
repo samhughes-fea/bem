@@ -1,5 +1,5 @@
 {
- "source": "tidalshell src/aero/polars.py and src/aero/pressure_map.py at wind commit 058e99d, before they moved to bem.",
+ "source": "the orchestrator's src/aero/polars.py and src/aero/pressure_map.py, before they moved to bem.",
  "measured": {
   "alpha": [
    -0.13962634015954636,

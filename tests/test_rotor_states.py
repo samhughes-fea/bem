@@ -1,6 +1,6 @@
 """Physics checks for the rotor states and the rotor totals.
 
-Moved with the solver from tidalshell: the Glauert optimum rotor, the BEM
+Moved with the solver from the orchestrator: the Glauert optimum rotor, the BEM
 residual at every station, the momentum identity, Ning's fallback against
 the iteration, uniform station inflow against the scalar inflow, yaw that
 reverses the root inflow, and the parked rotor.

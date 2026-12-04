@@ -8,9 +8,11 @@ and are not restated here.
 | Key | Title |
 |---|---|
 | D1 | [Workflow, tests and documentation](D1_workflow.md) |
+| D5 | [Decisions](../decisions/README.md) |
 
 ```{toctree}
 :maxdepth: 1
 
 D1_workflow
+../decisions/README
 ```

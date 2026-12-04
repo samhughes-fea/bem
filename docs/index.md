@@ -8,7 +8,10 @@ The documentation follows the suite's shared
 reference theory (R) and validation (V) manuals are added as the package grows.
 
 How bem fits with the other tools of the suite, and what it must never hold, is
-in tidalshell's [repository boundaries](https://github.com/samhughes-fea/tidalshell/blob/wind/docs/boundaries.md).
+in the shared [repository types](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/repo-types.md)
+and [architecture](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/architecture.md#across-the-suite)
+standards; its layer is its entry in the guidelines'
+[`repos.yml`](https://github.com/samhughes-fea/repository-guidelines/blob/main/repos.yml).
 
 ```{toctree}
 :maxdepth: 2
