@@ -8,7 +8,7 @@ The input is the outer shape along the span — chord, twist and aerofoil — to
 
 The output is an aerodynamic load case: distributed lift, drag and pitch moment in the blade frame, with the operating point recorded on the case.
 
-This is blade-element momentum only. There is no mesh, no structural stiffness and no rotor assembly. Shell meshes, the anisotropic section model and 1d-fem are not inputs and are not imported. Chord, twist and aerofoil are passed in as spanwise tables, so implicit-geometry-kernel is not a dependency.
+This is blade-element momentum, with the section polars and chordwise pressure it uses. There is no mesh, no structural stiffness and no rotor assembly. Shell meshes, the anisotropic section model and 1d-fem are not inputs and are not imported. Chord, twist and aerofoil are passed in as spanwise tables, so implicit-geometry-kernel is not a dependency.
 
 ## Blade frame
 
@@ -22,7 +22,37 @@ Lift and drag are the section forces perpendicular to and along the relative win
 
 The default balance is the steady annular momentum solution, with no tip loss, hub loss or turbulent-wake correction. `loss_model="prandtl"` applies Prandtl tip and hub loss. `loss_model="prandtl_buhl"` applies that loss and Buhl's high-induction correction. Neither is the default. Those variants need `hub_radius_m` and `tip_radius_m` on the outer shape. The loss factor at each station is stored on the load case.
 
+## Rotor states
+
+Each station takes one of three paths.
+
+* **Parked.** Zero rotor speed is a parked rotor. There is no induction: the section sees the free stream in its own plane, `φ = atan2(axial, in-plane)`, which is 90° for purely axial inflow.
+* **Free stream.** A rotating station whose axial or in-plane inflow is not positive (yaw whose in-plane part exceeds `Ω r` near the root) is outside the annular momentum domain. It takes the same free-stream load and is flagged in `free_stream`.
+* **Annular balance.** Every other station is solved by the half-step iteration on `(a, a')`. A stationary point is accepted only if it solves Ning's BEM residual with `0 < φ < π/2`. The iteration can settle on `a = 1` (`φ = 0`) or `a' = -1`, which are not solutions.
+
+By default a station whose iteration fails raises. `fallback="ning"` instead solves it with Ning's guaranteed-convergence residual in the inflow angle (Ning 2014, *Wind Energy* 17, 1327–1345): the windmill root with the lowest induction, or the propeller-brake root (`φ < 0`) when there is no windmill root. Those stations are flagged in `used_fallback`.
+
+## Sheared and yawed inflow
+
+`OperatingPoint(station_inflow=StationInflow(axial_m_s, tangential_m_s))` gives the free stream at each station: the axial component (a sheared current or wind profile, wave orbital velocity) and the in-plane component along the direction of rotation, positive where it adds to `Ω r` (yaw at the loaded blade's azimuth). `inflow` still carries the density, and its speed is recorded as the reference speed.
+
+## Rotor totals
+
+`rotor_loads(case, outer_shape)` integrates the case over the annuli: thrust `B Σ F_n dr`, torque `B Σ F_t r dr`, power `Q Ω`, and the power and thrust coefficients on the disc `π R_tip²`. It needs `width_m` (the annulus width at each station) and `tip_radius_m` on the outer shape. The coefficients use the disc-averaged axial free stream, weighted by `r dr`. Under sheared or yawed inflow the totals are the rotor as if every blade stood at the solved blade's azimuth.
+
+`normal_force_n_per_m` and `tangential_force_n_per_m` on the load case are the section resultant in the rotor plane, per blade: along the rotor axis (`L cos φ + D sin φ`) and in the plane of rotation (`L sin φ − D cos φ`).
+
 `operating_point` stores the inflow, rotor speed, pitch and blade count. Inflow angle, angle of attack, induction, the loss factor and the induction iteration history are stored at each station. Each station history is `(n_iterations, 3)`: axial induction, tangential induction and residual. The pitching moment is taken from the polar's `Cm`.
+
+## Polars and chordwise pressure
+
+`Polar` is a table of `Cl`, `Cd` and `Cm` against angle of attack in radians. `ViternaExtrapolator` extends a polar to ±180° (Viterna–Corrigan to 90°, flat plate beyond). `Polar.cylinder()` is the circular root section and `Polar.blended` blends two tables, for example across the root transition. `StationPolars` holds polars at radii and interpolates the coefficients linearly in radius; `section_polar({label: radius})` gives the `(aerofoil, alpha)` callable the solver takes. `thin_aerofoil_polar()` is an analytic polar with Viterna stall for tests and studies without XFOIL.
+
+XFOIL is optional. `XfoilAnalysis` runs alpha sweeps and Cp distributions on unit-chord section coordinates the caller supplies (leading edge at the origin, upper trailing edge to lower trailing edge), with a JSON cache. `xfoil_polar` turns a sweep into a Viterna-extended `Polar`. bem never builds section geometry: the coordinates come from the caller.
+
+`aerodynamic_load_case(..., pressure=provider)` stores on the load case the chordwise Cp of each station at its solved angle of attack and Reynolds number (`ρ W c / μ`, which needs `Inflow(dynamic_viscosity_pa_s=...)`). Providers are `XfoilCpProvider` (XFOIL on the caller's coordinates, keyed by aerofoil label), `ThinAerofoilCpProvider` (thin-aerofoil loading that integrates to `cn`) and `StallAwareCpProvider` (a separated flat-plate shape beyond stall). The curves have no mesh: mapping them onto a surface belongs to the caller.
+
+`tests/test_polars_and_pressure.py` checks Viterna, the cylinder blend, spanwise interpolation and the Cp shapes against values recorded from the code tidalshell used to carry.
 
 ## Public API
 
@@ -48,7 +78,11 @@ def polar(aerofoil: str, alpha_rad: float) -> tuple[float, float, float]:
 case = aerodynamic_load_case(outer, point, polar)
 # labelled variant: Prandtl tip and hub loss and Buhl's correction
 # case = aerodynamic_load_case(outer, point, polar, loss_model="prandtl_buhl")
+# Ning's fallback instead of an error where the iteration fails
+# case = aerodynamic_load_case(outer, point, polar, fallback="ning")
 ```
+
+`tests/test_native_parity.py` checks the solver against the BEM tidalshell used to carry, on uniform, pitched, sheared and yawed inflow, parked rotors, heavily loaded stations and the propeller-brake state. Station loads and rotor totals agree to a relative 1e-7.
 
 A polar may use `alpha_rad`. `Cm` is about the polar reference axis. The solver does not replace it with zero.
 
