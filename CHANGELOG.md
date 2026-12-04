@@ -23,7 +23,7 @@ Nothing has been tagged yet; the first release collects everything below.
   issue forms, Dependabot, community files and the shared `AGENTS.md` block; the
   documentation audit (manifest 2027-q2); `SCOPE.md`, `CONTRIBUTING.md`,
   `RELEASING.md`, `CITATION.cff`, this changelog and README badges; ruff and mypy
-  settings, docstring coverage, doctests and a link check (#PR).
+  settings, docstring coverage, doctests and a link check (#12).
 
 ### Changed
 
@@ -32,4 +32,4 @@ Nothing has been tagged yet; the first release collects everything below.
   names read as deprecated aliases (#9).
 - The MIT licence is named in the PEP 639 form (#11).
 - `__version__` in `bem` is the one home of the version; `pyproject.toml` reads it.
-  Public text names no private repository (#PR).
+  Public text names no private repository (#12).
