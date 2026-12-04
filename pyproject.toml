@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,13 +7,13 @@ name = "bem"
 version = "0.2.0"
 description = "Steady blade-element momentum loads from spanwise chord, twist and aerofoil"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Sam Hughes", email = "s.hughes@ed.ac.uk" }]
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.24"]
 keywords = ["blade element momentum", "aerodynamics", "wind turbine", "rotor"]
 classifiers = [
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.11",
