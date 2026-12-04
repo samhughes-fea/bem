@@ -33,7 +33,7 @@ def test_uniform_chord_zero_twist_matches_hand_calculation():
     cm = 0.02
     n_blades = 3
     outer = OuterShape(
-        z_m=radii,
+        r_m=radii,
         chord_m=(chord, chord),
         twist_deg=(0.0, 0.0),
         aerofoil=("plate", "plate"),
@@ -53,7 +53,7 @@ def test_uniform_chord_zero_twist_matches_hand_calculation():
     case = aerodynamic_load_case(outer, operating_point, polar)
 
     assert case.operating_point == operating_point
-    assert case.z_m.tolist() == [10.0, 20.0]
+    assert case.r_m.tolist() == [10.0, 20.0]
     assert case.drag_n_per_m[0] != pytest.approx(case.drag_n_per_m[1])
 
     for index, radius in enumerate(radii):
@@ -71,8 +71,8 @@ def test_uniform_chord_zero_twist_matches_hand_calculation():
         assert case.lift_n_per_m[index] == pytest.approx(0.0, abs=1e-12)
         assert case.drag_n_per_m[index] == pytest.approx(drag, rel=1e-9)
         assert case.pitch_moment_nm_per_m[index] == pytest.approx(moment, rel=1e-9)
-        assert case.force_x_n_per_m[index] == pytest.approx(drag * cos_phi, rel=1e-9)
-        assert case.force_y_n_per_m[index] == pytest.approx(drag * sin_phi, rel=1e-9)
+        assert case.force_Y_n_per_m[index] == pytest.approx(drag * cos_phi, rel=1e-9)
+        assert case.force_X_n_per_m[index] == pytest.approx(drag * sin_phi, rel=1e-9)
         assert case.axial_induction[index] == pytest.approx(induction, rel=1e-9)
         assert case.tangential_induction[index] == pytest.approx(-induction, rel=1e-9)
         assert case.angle_of_attack_rad[index] == pytest.approx(case.inflow_angle_rad[index])
@@ -93,7 +93,7 @@ def test_rm1_radius_2_35_m_reaches_the_annular_balance():
     radius = 2.35
     omega = 11.5 * math.pi / 30.0
     outer = OuterShape(
-        z_m=(radius,),
+        r_m=(radius,),
         chord_m=(1.610,),
         twist_deg=(12.86,),
         aerofoil=("af5",),
@@ -128,7 +128,7 @@ def test_a_cancelled_relative_wind_is_not_accepted():
 
     omega = 11.5 * math.pi / 30.0
     outer = OuterShape(
-        z_m=(10.0,),
+        r_m=(10.0,),
         chord_m=(0.626,),
         twist_deg=(2.18,),
         aerofoil=("af9",),
@@ -144,7 +144,7 @@ def test_a_cancelled_relative_wind_is_not_accepted():
         del aerofoil, alpha_rad
         return 0.1, 0.02, 0.0
 
-    with pytest.raises(RuntimeError, match="relative velocity vanished at z = 10.0") as caught:
+    with pytest.raises(RuntimeError, match="relative velocity vanished at r = 10.0") as caught:
         aerodynamic_load_case(outer, operating_point, polar)
     error = caught.value
     assert error.axial_induction == pytest.approx(1.0, abs=1e-12)
@@ -166,7 +166,7 @@ def test_cut_in_at_3_55_m_keeps_the_induction_that_cancelled_the_wind():
     radius = 3.55
     omega = 11.5 * math.pi / 30.0
     outer = OuterShape(
-        z_m=(radius,),
+        r_m=(radius,),
         chord_m=(1.577,),
         twist_deg=(9.50,),
         aerofoil=("af9",),
@@ -182,10 +182,27 @@ def test_cut_in_at_3_55_m_keeps_the_induction_that_cancelled_the_wind():
         del aerofoil, alpha_rad
         return 0.1, 0.02, 0.0
 
-    with pytest.raises(RuntimeError, match="relative velocity vanished at z = 3.55") as caught:
+    with pytest.raises(RuntimeError, match="relative velocity vanished at r = 3.55") as caught:
         aerodynamic_load_case(outer, operating_point, polar)
     error = caught.value
     assert error.axial_induction == pytest.approx(1.0, abs=1e-12)
     assert error.tangential_induction == pytest.approx(-1.0, abs=1e-12)
     assert error.radius == radius
     assert type(error) is RuntimeError
+
+
+def test_old_frame_names_are_deprecated_aliases():
+    shape = OuterShape(r_m=(10.0,), chord_m=(1.5,), twist_deg=(0.0,), aerofoil=("plate",))
+    point = OperatingPoint(inflow=Inflow(speed_m_s=10.0), rotor_speed_rad_s=1.0, pitch_deg=0.0, n_blades=3)
+    case = aerodynamic_load_case(shape, point, lambda name, alpha: (2.0 * math.pi * alpha, 0.01, 0.0))
+    with pytest.warns(DeprecationWarning, match="r_m"):
+        assert shape.z_m == shape.r_m
+    with pytest.warns(DeprecationWarning, match="r_m"):
+        assert case.z_m is case.r_m
+    # the old x ran from the leading edge to the trailing edge (B's Y), the old y to the suction side (B's X)
+    with pytest.warns(DeprecationWarning, match="force_Y_n_per_m"):
+        assert case.force_x_n_per_m is case.force_Y_n_per_m
+    with pytest.warns(DeprecationWarning, match="force_X_n_per_m"):
+        assert case.force_y_n_per_m is case.force_X_n_per_m
+    with pytest.raises(AttributeError):
+        _ = case.no_such_attribute

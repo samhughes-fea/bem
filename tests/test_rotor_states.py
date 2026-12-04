@@ -44,7 +44,7 @@ def glauert_rotor(tsr: float, n: int = 200, blades: int = 3, cl_design: float = 
     phi = 2.0 / 3.0 * np.arctan(r_tip / (tsr * r))
     chord = 8 * np.pi * r / (blades * cl_design) * (1 - np.cos(phi))
     twist = np.degrees(phi - cl_design / (2 * np.pi))
-    shape = OuterShape(z_m=r, chord_m=chord, twist_deg=twist, aerofoil=["thin"] * n,
+    shape = OuterShape(r_m=r, chord_m=chord, twist_deg=twist, aerofoil=["thin"] * n,
                        hub_radius_m=float(edges[0]), tip_radius_m=r_tip, width_m=np.diff(edges))
     point = OperatingPoint(Inflow(speed, 1.0), tsr * speed / r_tip, 0.0, blades)
     return shape, point
@@ -54,7 +54,7 @@ def glauert_rotor(tsr: float, n: int = 200, blades: int = 3, cl_design: float = 
 def test_bem_recovers_glauert_optimum(tsr: float) -> None:
     shape, point = glauert_rotor(tsr)
     case = aerodynamic_load_case(shape, point, _thin, fallback=FALLBACK_NING)
-    outer = case.z_m > 5.0
+    outer = case.r_m > 5.0
     assert np.all(np.abs(case.axial_induction[outer] - 1 / 3) < 0.02)
     # the annuli start at 2 % radius, so the integral misses only a sliver of the hub region
     cp = rotor_loads(case, shape).power_coefficient
@@ -78,15 +78,15 @@ def test_momentum_identity() -> None:
     shape, point = glauert_rotor(6.0)
     case = aerodynamic_load_case(shape, point, _thin, fallback=FALLBACK_NING)
     a = case.axial_induction
-    momentum = 4 * np.pi * case.z_m * 1.0 * 1.0 * a * (1 - a)
+    momentum = 4 * np.pi * case.r_m * 1.0 * 1.0 * a * (1 - a)
     np.testing.assert_allclose(3 * case.normal_force_n_per_m, momentum, rtol=1e-5)
 
 
 def _problem(shape: OuterShape, point: OperatingPoint, i: int, loss: str = "none") -> _Problem:
     return _Problem(
-        radius=shape.z_m[i], chord=shape.chord_m[i], twist_deg=shape.twist_deg[i],
+        radius=shape.r_m[i], chord=shape.chord_m[i], twist_deg=shape.twist_deg[i],
         aerofoil=shape.aerofoil[i], speed=point.inflow.speed_m_s,
-        in_plane=point.rotor_speed_rad_s * shape.z_m[i], density=point.inflow.density_kg_m3,
+        in_plane=point.rotor_speed_rad_s * shape.r_m[i], density=point.inflow.density_kg_m3,
         pitch_deg=point.pitch_deg, n_blades=point.n_blades, polar=_thin, loss_model=loss,
         hub_radius=shape.hub_radius_m, tip_radius=shape.tip_radius_m)
 
@@ -107,9 +107,9 @@ def test_a_stationary_point_that_is_not_a_solution_is_refused() -> None:
     The residual check refuses them. The default raises; Ning solves them.
     """
     shape, point = glauert_rotor(6.0)
-    with pytest.raises(RuntimeError, match="not a solution at z = ") as caught:
+    with pytest.raises(RuntimeError, match="not a solution at r = ") as caught:
         aerodynamic_load_case(shape, point, _thin)
-    assert caught.value.radius in shape.z_m
+    assert caught.value.radius in shape.r_m
     case = aerodynamic_load_case(shape, point, _thin, fallback=FALLBACK_NING)
     assert case.used_fallback.any()
     assert np.all(case.axial_induction < 1.0)
@@ -118,7 +118,7 @@ def test_a_stationary_point_that_is_not_a_solution_is_refused() -> None:
 def test_ning_solves_a_station_the_iteration_cannot() -> None:
     """The cancelled-wind station of the RM1 cut-in raises by default and is solved by Ning."""
     omega = 11.5 * math.pi / 30.0
-    shape = OuterShape(z_m=(10.0,), chord_m=(0.626,), twist_deg=(2.18,), aerofoil=("af9",))
+    shape = OuterShape(r_m=(10.0,), chord_m=(0.626,), twist_deg=(2.18,), aerofoil=("af9",))
     point = OperatingPoint(Inflow(0.5, 1025.0), omega, 0.0, 2)
 
     def polar(aerofoil: str, alpha_rad: float) -> tuple[float, float, float]:
@@ -134,7 +134,7 @@ def test_ning_solves_a_station_the_iteration_cannot() -> None:
 
 def _rotor(loss: str = LOSS_PRANDTL_BUHL) -> OuterShape:
     r = np.linspace(3.0, 12.5, 12)
-    return OuterShape(z_m=r, chord_m=np.ones(12), twist_deg=np.linspace(15, 2, 12),
+    return OuterShape(r_m=r, chord_m=np.ones(12), twist_deg=np.linspace(15, 2, 12),
                       aerofoil=["thin"] * 12, hub_radius_m=1.0, tip_radius_m=13.0,
                       width_m=np.full(12, 0.8))
 
@@ -160,7 +160,7 @@ def test_uniform_station_inflow_matches_the_scalar_inflow() -> None:
 def test_reversed_in_plane_inflow_takes_free_stream_loads() -> None:
     """Yaw whose in-plane part exceeds Ω r (root) is outside the annular momentum domain."""
     shape = _rotor()
-    r = np.asarray(shape.z_m)
+    r = np.asarray(shape.r_m)
     omega = 0.3
     tangential = np.where(r < 6.0, -2.0 * omega * r, 0.0)
     point = OperatingPoint(Inflow(3.0, 1025.0), omega, 0.0, 3,
@@ -209,7 +209,7 @@ def test_rotor_totals_need_widths_and_matching_stations() -> None:
     shape = _rotor()
     point = OperatingPoint(Inflow(2.5, 1025.0), 1.05, 0.0, 3)
     case = aerodynamic_load_case(shape, point, _drag_polar)
-    bare = OuterShape(z_m=shape.z_m, chord_m=shape.chord_m, twist_deg=shape.twist_deg,
+    bare = OuterShape(r_m=shape.r_m, chord_m=shape.chord_m, twist_deg=shape.twist_deg,
                       aerofoil=shape.aerofoil, hub_radius_m=1.0, tip_radius_m=13.0)
     with pytest.raises(ValueError, match="width_m"):
         rotor_loads(case, bare)

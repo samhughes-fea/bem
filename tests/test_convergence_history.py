@@ -19,7 +19,7 @@ from bem import (
 
 def _outer() -> OuterShape:
     return OuterShape(
-        z_m=(10.0, 18.0),
+        r_m=(10.0, 18.0),
         chord_m=(1.5, 0.8),
         twist_deg=(0.0, 0.0),
         aerofoil=("plate", "plate"),
@@ -69,7 +69,7 @@ def test_prandtl_history_last_row_matches_the_solved_induction() -> None:
 
     assert case.loss_model == LOSS_PRANDTL
     assert case.loss_factor[1] < case.loss_factor[0] < 1.0
-    assert len(case.convergence_history) == case.z_m.shape[0]
+    assert len(case.convergence_history) == case.r_m.shape[0]
     for index, history in enumerate(case.convergence_history):
         np.testing.assert_allclose(history[-1, 0], case.axial_induction[index], rtol=1e-12, atol=0.0)
         np.testing.assert_allclose(

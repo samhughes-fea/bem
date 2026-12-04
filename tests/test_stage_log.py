@@ -37,7 +37,7 @@ def test_a_stage_records_seconds_and_an_error_keeps_its_time() -> None:
 
 def test_aerodynamic_load_case_reports_bem() -> None:
     outer = OuterShape(
-        z_m=(10.0,), chord_m=(1.5,), twist_deg=(0.0,), aerofoil=("plate",))
+        r_m=(10.0,), chord_m=(1.5,), twist_deg=(0.0,), aerofoil=("plate",))
     point = OperatingPoint(
         inflow=Inflow(speed_m_s=8.0, density_kg_m3=1.25),
         rotor_speed_rad_s=1.2, pitch_deg=0.0, n_blades=3)
@@ -67,7 +67,7 @@ def test_a_station_that_does_not_converge_keeps_its_error(monkeypatch: pytest.Mo
 
     monkeypatch.setattr(load, "_MAX_ITERATIONS", 1)
     outer = OuterShape(
-        z_m=(10.0,), chord_m=(1.5,), twist_deg=(0.0,), aerofoil=("plate",))
+        r_m=(10.0,), chord_m=(1.5,), twist_deg=(0.0,), aerofoil=("plate",))
     point = OperatingPoint(
         inflow=Inflow(speed_m_s=8.0, density_kg_m3=1.25),
         rotor_speed_rad_s=1.2, pitch_deg=0.0, n_blades=3)
