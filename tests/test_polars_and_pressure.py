@@ -226,6 +226,7 @@ def naca4(code: str, n: int = 121) -> np.ndarray:
     return np.vstack([upper, lower])
 
 
+@pytest.mark.external
 @pytest.mark.skipif(not XfoilRunner().available, reason="XFOIL not installed (XFOIL_PATH)")
 def test_xfoil_naca0012_lift() -> None:
     """NACA 0012, Re 3e6, Ncrit 9, α 5°: XFOIL 6.99 gives CL = 0.5503."""
