@@ -5,8 +5,8 @@ Build: ``pip install -e ".[docs]"`` then
 
 The manual follows the shared documentation standard
 (https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/documentation.md):
-U use and D development; R and V are added when there is theory to derive and
-results to validate. ``docs/api/`` documents the package's ``__all__`` with
+U use, R reference theory, V validation and D development.
+``docs/api/`` documents the package's ``__all__`` with
 autodoc, so the reference is the docstrings. ``docs.yml`` publishes the site to
 GitHub Pages from ``main``.
 """
@@ -44,6 +44,7 @@ extensions = [
     "sphinx.ext.napoleon",
     "sphinx.ext.viewcode",
     "sphinx_copybutton",
+    "sphinxcontrib.bibtex",
 ]
 
 source_suffix = {".md": "markdown"}
@@ -59,6 +60,12 @@ napoleon_numpy_docstring = True
 myst_enable_extensions = ["amsmath", "colon_fence", "deflist", "dollarmath"]
 myst_heading_anchors = 3
 suppress_warnings = ["myst.xref_missing"]
+
+# One bibliography for the four manuals, printed in R0; author-year citations,
+# written {cite:t}`key` (textual) or {cite:p}`key` (parenthetical).
+bibtex_bibfiles = ["references.bib"]
+bibtex_default_style = "plain"
+bibtex_reference_style = "author_year"
 
 html_theme = "furo"
 html_title = f"bem {release}"

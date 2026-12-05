@@ -10,6 +10,10 @@ Nothing has been tagged yet; the first release collects everything below.
 
 ### Added
 
+- The R and V manuals: R0 notation and bibliography, R1 the station balance, R2
+  Ning's residual, R3 losses and the high-induction correction, R4 rotor totals, R5
+  polars, R6 chordwise pressure, with V1 to V5 and two tests: a parked, pitched station
+  in the blade frame and the continuity of the Viterna branch (#17).
 - Steady blade-element momentum load case: `aerodynamic_load_case` on an
   `OuterShape` and an `OperatingPoint` (#1, #2, #3).
 - Prandtl tip and hub loss and Buhl's high-induction correction, as labelled loss
