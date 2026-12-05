@@ -28,6 +28,7 @@ Nothing has been tagged yet; the first release collects everything below.
 
 ### Changed
 
+- Shared standard re-pinned: AGENTS rule 14 (log a bug when you find it) and the `conventional / bug-log` check; this repository's own rules now number from 15 (#19).
 - **Breaking:** section forces are reported in the kernel's blade frame B
   (`force_X_n_per_m` flapwise, `force_Y_n_per_m` edgewise, span `r_m`); the old
   names read as deprecated aliases (#9).
