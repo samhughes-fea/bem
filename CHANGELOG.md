@@ -6,6 +6,13 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The R and V manuals: R0 notation and bibliography, R1 the station balance, R2
+  Ning's residual, R3 losses and the high-induction correction, R4 rotor totals, R5
+  polars, R6 chordwise pressure, with V1 to V5 and two tests: a parked, pitched station
+  in the blade frame and the continuity of the Viterna branch (#17).
+
 ## [0.2.0] - 2026-12-05
 
 The first tagged release; it collects everything to date.

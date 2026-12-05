@@ -206,3 +206,30 @@ def test_old_frame_names_are_deprecated_aliases():
         assert case.force_y_n_per_m is case.force_X_n_per_m
     with pytest.raises(AttributeError):
         _ = case.no_such_attribute
+
+
+def test_parked_pitched_station_turns_the_rotor_plane_forces_into_b():
+    """(R1.11): a parked station sees the axial free stream at phi = 90 deg.
+
+    Edgewise in the rotor plane is -L and flapwise D, and B is pitched by the
+    collective pitch, so F_Y = -L cos p + D sin p and F_X = L sin p + D cos p.
+    """
+
+    speed, density, chord, pitch = 8.0, 1.25, 1.5, 10.0
+    cl, cd = 0.3, 0.05
+    outer = OuterShape(r_m=(10.0,), chord_m=(chord,), twist_deg=(0.0,), aerofoil=("plate",))
+    point = OperatingPoint(inflow=Inflow(speed_m_s=speed, density_kg_m3=density),
+                           rotor_speed_rad_s=0.0, pitch_deg=pitch, n_blades=3)
+    case = aerodynamic_load_case(outer, point, lambda aerofoil, alpha: (cl, cd, 0.0))
+
+    q = 0.5 * density * speed * speed
+    lift, drag = q * chord * cl, q * chord * cd
+    p = math.radians(pitch)
+    assert case.inflow_angle_rad[0] == pytest.approx(0.5 * math.pi)
+    assert case.angle_of_attack_rad[0] == pytest.approx(0.5 * math.pi - p)
+    assert case.axial_induction[0] == 0.0 and case.tangential_induction[0] == 0.0
+    assert not case.free_stream[0]
+    assert case.force_Y_n_per_m[0] == pytest.approx(-lift * math.cos(p) + drag * math.sin(p), rel=1e-12)
+    assert case.force_X_n_per_m[0] == pytest.approx(lift * math.sin(p) + drag * math.cos(p), rel=1e-12)
+    assert case.normal_force_n_per_m[0] == pytest.approx(drag, rel=1e-12)
+    assert case.tangential_force_n_per_m[0] == pytest.approx(lift, rel=1e-12)
