@@ -10,9 +10,9 @@ Nothing has been tagged yet; the first release collects everything below.
 
 ### Added
 
-- `tests/test_import_boundary.py`: the package imports no other tool and nothing but NumPy and the standard library, and its modules import down-only layers.
-- A public-API snapshot: `tests/golden/api.json` holds every public name and signature, `tests/test_api_snapshot.py` fails when one is removed or changed without a deprecation, and `python scripts/snapshots.py --update` rewrites it after a deliberate change.
-- A typing table in D1 (the whole package at mypy level 3); `disallow_incomplete_defs` is now set, as level 3 asks.
+- `tests/test_import_boundary.py`: the package imports no other tool and nothing but NumPy and the standard library, and its modules import down-only layers (#21).
+- A public-API snapshot: `tests/golden/api.json` holds every public name and signature, `tests/test_api_snapshot.py` fails when one is removed or changed without a deprecation, and `python scripts/snapshots.py --update` rewrites it after a deliberate change (#21).
+- A typing table in D1 (the whole package at mypy level 3); `disallow_incomplete_defs` is now set, as level 3 asks (#21).
 - The D manual has a bug log, D6, as the shared standard asks (#18).
 - Steady blade-element momentum load case: `aerodynamic_load_case` on an
   `OuterShape` and an `OperatingPoint` (#1, #2, #3).
