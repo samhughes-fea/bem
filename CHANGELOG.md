@@ -10,6 +10,7 @@ Nothing has been tagged yet; the first release collects everything below.
 
 ### Added
 
+- The D manual has a bug log, D6, as the shared standard asks (#18).
 - Steady blade-element momentum load case: `aerodynamic_load_case` on an
   `OuterShape` and an `OperatingPoint` (#1, #2, #3).
 - Prandtl tip and hub loss and Buhl's high-induction correction, as labelled loss
