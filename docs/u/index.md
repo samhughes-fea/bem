@@ -12,6 +12,7 @@ How to install and call bem, its conventions, and every public name.
 | U5 | [Sheared and yawed inflow](U5_inflow.md) |
 | U6 | [Rotor totals](U6_rotor_totals.md) |
 | U7 | [Polars and chordwise pressure](U7_polars_pressure.md) |
+| U8 | [Stability and deprecation](U8_stability.md) |
 | U9 | [API reference](../api/index.md), generated from the docstrings |
 
 ```{toctree}
@@ -25,5 +26,6 @@ U4_rotor_states
 U5_inflow
 U6_rotor_totals
 U7_polars_pressure
+U8_stability
 ../api/index
 ```

@@ -26,6 +26,10 @@ Nothing has been tagged yet; the first release collects everything below.
   `RELEASING.md`, `CITATION.cff`, this changelog and README badges; ruff and mypy
   settings, docstring coverage, doctests and a link check (#12).
 
+### Documentation
+
+- `ARCHITECTURE.md` at the root draws the modules in their layers, the data flow from outer shape to load case and the import rules, as the guidelines' architecture standard asks; D2 includes it. U8 says what is public and holds the "Currently deprecated" table: the pre-B names `z_m`, `force_x_n_per_m` and `force_y_n_per_m`. The docs build renders Mermaid diagrams (`sphinxcontrib-mermaid` in the docs extra) (#22).
+
 ### Changed
 
 - Shared standard re-pinned: AGENTS rule 14 (log a bug when you find it) and the `conventional / bug-log` check; this repository's own rules now number from 15 (#19).
