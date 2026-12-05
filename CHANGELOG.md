@@ -14,6 +14,7 @@ Nothing has been tagged yet; the first release collects everything below.
   Ning's residual, R3 losses and the high-induction correction, R4 rotor totals, R5
   polars, R6 chordwise pressure, with V1 to V5 and two tests: a parked, pitched station
   in the blade frame and the continuity of the Viterna branch (#17).
+- The D manual has a bug log, D6, as the shared standard asks (#18).
 - Steady blade-element momentum load case: `aerodynamic_load_case` on an
   `OuterShape` and an `OperatingPoint` (#1, #2, #3).
 - Prandtl tip and hub loss and Buhl's high-induction correction, as labelled loss
@@ -31,6 +32,7 @@ Nothing has been tagged yet; the first release collects everything below.
 
 ### Changed
 
+- Shared standard re-pinned: AGENTS rule 14 (log a bug when you find it) and the `conventional / bug-log` check; this repository's own rules now number from 15 (#19).
 - **Breaking:** section forces are reported in the kernel's blade frame B
   (`force_X_n_per_m` flapwise, `force_Y_n_per_m` edgewise, span `r_m`); the old
   names read as deprecated aliases (#9).

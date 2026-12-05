@@ -9,10 +9,12 @@ and are not restated here.
 |---|---|
 | D1 | [Workflow, tests and documentation](D1_workflow.md) |
 | D5 | [Decisions](../decisions/README.md) |
+| D6 | [Bug log](D6_bug_log.md) |
 
 ```{toctree}
 :maxdepth: 1
 
 D1_workflow
 ../decisions/README
+D6_bug_log
 ```
