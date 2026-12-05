@@ -6,7 +6,9 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
-Nothing has been tagged yet; the first release collects everything below.
+## [0.2.0] - 2026-12-05
+
+The first tagged release; it collects everything to date.
 
 ### Added
 
@@ -14,6 +16,9 @@ Nothing has been tagged yet; the first release collects everything below.
   Ning's residual, R3 losses and the high-induction correction, R4 rotor totals, R5
   polars, R6 chordwise pressure, with V1 to V5 and two tests: a parked, pitched station
   in the blade frame and the continuity of the Viterna branch (#17).
+- `tests/test_import_boundary.py`: the package imports no other tool and nothing but NumPy and the standard library, and its modules import down-only layers (#21).
+- A public-API snapshot: `tests/golden/api.json` holds every public name and signature, `tests/test_api_snapshot.py` fails when one is removed or changed without a deprecation, and `python scripts/snapshots.py --update` rewrites it after a deliberate change (#21).
+- A typing table in D1 (the whole package at mypy level 3); `disallow_incomplete_defs` is now set, as level 3 asks (#21).
 - The D manual has a bug log, D6, as the shared standard asks (#18).
 - Steady blade-element momentum load case: `aerodynamic_load_case` on an
   `OuterShape` and an `OperatingPoint` (#1, #2, #3).
