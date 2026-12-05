@@ -35,7 +35,9 @@ flowchart LR
 
 ## Modules
 
-Bottom layer first. Each module imports only modules above it in this table.
+Bottom layer first. Each module imports only modules above it in this table; the
+layers are `losses`, `polars`, `stage_log` (0) < `ning`, `xfoil` (1) < `pressure` (2) <
+`load` (3) < `rotor` (4).
 
 | Module | Role | Depends on |
 |--------|------|------------|
@@ -58,7 +60,8 @@ The package's `__init__.py` re-exports every public name (its `__all__`); import
 - `src/` needs NumPy and the standard library only. XFOIL is an external program,
   run as a subprocess when the caller asks for it (`XFOIL_PATH`); nothing needs it at
   import time.
-- bem is layer 1 of the suite and imports no other tool. No test checks this yet.
+- bem is layer 1 of the suite and imports no other tool. `tests/test_import_boundary.py`
+  checks both rules, including imports inside functions.
 - Section forces leave in the kernel's blade frame B; no other frame is reported.
   The old names before B are read-only deprecated aliases
   ([stability](docs/u/U8_stability.md)).
