@@ -13,6 +13,4 @@ This repository's specifics:
 - The release PR moves the `## [Unreleased]` notes in `CHANGELOG.md` under
   `## [X.Y.Z] - YYYY-MM-DD`, and sets `version` and `date-released` in
   `CITATION.cff`.
-- 0.2.0 was set in the package but never tagged; the first release PR prepares
-  0.2.0 with everything to date.
 - PyPI: not published.

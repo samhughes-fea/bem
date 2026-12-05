@@ -6,7 +6,9 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
-Nothing has been tagged yet; the first release collects everything below.
+## [0.2.0] - 2026-12-05
+
+The first tagged release; it collects everything to date.
 
 ### Added
 
