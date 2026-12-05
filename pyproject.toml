@@ -26,7 +26,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-docs = ["sphinx>=7", "myst-parser>=3", "furo", "sphinx-copybutton"]
+docs = ["sphinx>=7", "myst-parser>=3", "sphinxcontrib-mermaid>=0.9", "furo", "sphinx-copybutton"]
 dev = ["pytest>=7", "build>=1.0", "twine>=5", "interrogate>=1.7"]
 
 [project.urls]
