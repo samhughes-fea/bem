@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0005",
+  "module": "src/bem/pressure.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "bem.pressure.CpCurve",
+          "bem.pressure.CpCurve.at",
+          "bem.pressure.CpCurve.cp_min",
+          "bem.pressure.CpProvider",
+          "bem.pressure.CpProvider.curve",
+          "bem.pressure.StallAwareCpProvider.curve",
+          "bem.pressure.ThinAerofoilCpProvider.curve",
+          "bem.pressure.XfoilCpProvider.curve"
+        ],
+        "coverage": 0.212,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/bem/pressure.py, max_tokens=8000)",
+    "bundle_hash": "sha256:00575764fb4cc8fe0852d4dde165d9d76e7cbd8511dc946bb3adb991ffad549d",
+    "tokens": 1263,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

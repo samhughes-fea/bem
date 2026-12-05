@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0008",
+  "module": "src/bem/xfoil.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "bem.xfoil",
+          "bem.xfoil.XfoilAnalysis",
+          "bem.xfoil.XfoilAnalysis.cp",
+          "bem.xfoil.XfoilAnalysis.polar",
+          "bem.xfoil.XfoilCache",
+          "bem.xfoil.XfoilCache.get",
+          "bem.xfoil.XfoilCache.key",
+          "bem.xfoil.XfoilCache.put",
+          "bem.xfoil.XfoilCp",
+          "bem.xfoil.XfoilCp.split",
+          "bem.xfoil.XfoilError",
+          "bem.xfoil.XfoilOutputParser",
+          "bem.xfoil.XfoilOutputParser.parse_cp",
+          "bem.xfoil.XfoilOutputParser.parse_polar",
+          "bem.xfoil.XfoilPolar",
+          "bem.xfoil.XfoilRunner",
+          "bem.xfoil.XfoilRunner.available",
+          "bem.xfoil.XfoilRunner.run",
+          "bem.xfoil.XfoilScriptBuilder",
+          "bem.xfoil.XfoilScriptBuilder.cp",
+          "bem.xfoil.XfoilScriptBuilder.polar",
+          "bem.xfoil.xfoil_polar"
+        ],
+        "coverage": 0.212,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/bem/xfoil.py, max_tokens=8000)",
+    "bundle_hash": "sha256:612b9856e359aba35a7139376d690410c1410b84306e1e48c570391b4999cfff",
+    "tokens": 2168,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0004",
+  "module": "src/bem/polars.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "bem.polars",
+          "bem.polars.Polar.at",
+          "bem.polars.Polar.blended",
+          "bem.polars.Polar.cm_at",
+          "bem.polars.Polar.cylinder",
+          "bem.polars.PolarExtrapolator",
+          "bem.polars.PolarExtrapolator.extend",
+          "bem.polars.StationPolars.coefficients",
+          "bem.polars.StationPolars.section_polar"
+        ],
+        "coverage": 0.212,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/bem/polars.py, max_tokens=8000)",
+    "bundle_hash": "sha256:4149138e3e80518a4555a147c9c63aba91f6038c51914fd9856b52e24e274418",
+    "tokens": 1456,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

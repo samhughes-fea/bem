@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0012",
+  "module": "src/bem",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(directory)",
+      "result": {
+        "name": "bem",
+        "summary_source": "docstring"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/bem, max_tokens=8000)",
+    "bundle_hash": "sha256:d9cdae790c3c88cd4f3926c8e2fa0d49bf0af6b20f9ff30f1f59eda3a271efad",
+    "tokens": 6226
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

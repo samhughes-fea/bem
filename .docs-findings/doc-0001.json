@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0001",
+  "module": "src/bem/load.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "bem.load.AerodynamicLoadCase",
+          "bem.load.Inflow",
+          "bem.load.OperatingPoint",
+          "bem.load.OperatingPoint.station_speeds",
+          "bem.load.OuterShape",
+          "bem.load.StationInflow"
+        ],
+        "coverage": 0.212,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/bem/load.py, max_tokens=8000)",
+    "bundle_hash": "sha256:126921140cf7ec0c33ae8584ce574df8476302abda141758a0a9896c6d8ac643",
+    "tokens": 3615,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

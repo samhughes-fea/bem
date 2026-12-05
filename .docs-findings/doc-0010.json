@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0010",
+  "module": "src/bem/load.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/u/U8_stability.md)",
+      "result": {
+        "doc": "docs/u/U8_stability.md",
+        "broken": [
+          {
+            "ref": "bem.__all__",
+            "line": 5
+          },
+          {
+            "ref": "OuterShape.z_m",
+            "line": 27
+          },
+          {
+            "ref": "AerodynamicLoadCase.z_m",
+            "line": 27
+          },
+          {
+            "ref": "AerodynamicLoadCase.force_x_n_per_m",
+            "line": 28
+          },
+          {
+            "ref": "AerodynamicLoadCase.force_y_n_per_m",
+            "line": 29
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/u/U8_stability.md#L5"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/bem/load.py, max_tokens=8000)",
+    "bundle_hash": "sha256:126921140cf7ec0c33ae8584ce574df8476302abda141758a0a9896c6d8ac643",
+    "tokens": 3615,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

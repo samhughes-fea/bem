@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0025",
+  "module": "src/bem",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/bem)",
+      "result": {
+        "cohesion": 0.012,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/bem/load.py",
+            "b": "src/bem/losses.py",
+            "jaccard": 0.16666666666666666
+          },
+          {
+            "a": "src/bem/load.py",
+            "b": "src/bem/ning.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/load.py",
+            "b": "src/bem/polars.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/load.py",
+            "b": "src/bem/pressure.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/load.py",
+            "b": "src/bem/rotor.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/load.py",
+            "b": "src/bem/stage_log.py",
+            "jaccard": 0.16666666666666666
+          },
+          {
+            "a": "src/bem/load.py",
+            "b": "src/bem/xfoil.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/losses.py",
+            "b": "src/bem/ning.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/losses.py",
+            "b": "src/bem/polars.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/losses.py",
+            "b": "src/bem/pressure.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/losses.py",
+            "b": "src/bem/rotor.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/losses.py",
+            "b": "src/bem/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/losses.py",
+            "b": "src/bem/xfoil.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/ning.py",
+            "b": "src/bem/polars.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/ning.py",
+            "b": "src/bem/pressure.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/ning.py",
+            "b": "src/bem/rotor.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/ning.py",
+            "b": "src/bem/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/ning.py",
+            "b": "src/bem/xfoil.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/polars.py",
+            "b": "src/bem/pressure.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/polars.py",
+            "b": "src/bem/rotor.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/polars.py",
+            "b": "src/bem/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/polars.py",
+            "b": "src/bem/xfoil.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/pressure.py",
+            "b": "src/bem/rotor.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/pressure.py",
+            "b": "src/bem/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/pressure.py",
+            "b": "src/bem/xfoil.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/rotor.py",
+            "b": "src/bem/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/rotor.py",
+            "b": "src/bem/xfoil.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/bem/stage_log.py",
+            "b": "src/bem/xfoil.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/bem, max_tokens=8000)",
+    "bundle_hash": "sha256:d9cdae790c3c88cd4f3926c8e2fa0d49bf0af6b20f9ff30f1f59eda3a271efad",
+    "tokens": 6226
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}
