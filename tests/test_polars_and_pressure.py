@@ -236,3 +236,12 @@ def test_xfoil_naca0012_lift() -> None:
     extended = xfoil_polar(analysis, naca4("0012"), 3e6, 9.0, -2.0, 6.0, 1.0)
     assert extended.alpha[0] < -3.0 and extended.alpha[-1] > 3.0
     assert os.environ.get("XFOIL_PATH") or XfoilRunner().executable
+
+
+def test_viterna_branch_meets_the_stall_point_and_the_flat_plate() -> None:
+    """(R5.5)-(R5.6): the branch passes through (alpha_s, Cl_s, Cd_s) and reaches (0, Cd_max) at 90 deg."""
+    v = ViternaExtrapolator(aspect_ratio=10.0)
+    a_s, cl_s, cd_s = math.radians(14.0), 1.3, 0.03
+    cl, cd = v._branch(np.array([a_s, 0.5 * math.pi]), a_s, cl_s, cd_s)
+    assert cl[0] == pytest.approx(cl_s, rel=1e-12) and cd[0] == pytest.approx(cd_s, rel=1e-12)
+    assert abs(cl[1]) < 1e-12 and cd[1] == pytest.approx(1.11 + 0.18, rel=1e-12)

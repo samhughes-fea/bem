@@ -33,6 +33,18 @@ for each rule, is in the [development guidelines](https://github.com/samhughes-f
 13. **Commit as the owner.** Set git's author to the repository owner and add no
     co-author trailer, session link or generated-by line
     ([commits](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/commits.md#authorship)).
+14. **Log a bug when you find it.** Before fixing a defect, add its entry to the
+    D manual's bug log: next ID, status **Open**, symptom, evidence, issue. The
+    fixing pull request carries the `bug` label, adds a test that fails before
+    the fix, and moves the entry to **Fixed** with its verification and PR; the
+    `conventional / bug-log` check fails a `bug` pull request that leaves the
+    bug log unchanged ([documentation](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/documentation.md#bug-and-feature-logs)).
+15. **Open an issue first.** Every pull request answers an issue: open it (with
+    the issue form) before the work if none exists, and put `Closes #N`, or
+    `Refs #N` for part of the work, in the pull request body. The
+    `conventional / issue` check fails a body that links no issue; only
+    Dependabot's and the sync's pull requests are exempt
+    ([workflow](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/workflow.md#1-issue)).
 <!-- guidelines:end -->
 
 Read this before changing the repository. It applies to people and to coding
@@ -43,14 +55,14 @@ agents alike. [SCOPE.md](SCOPE.md) says what belongs here;
 
 These are this repository's own rules, numbered on from the shared ones above.
 
-14. **Aerodynamics only.** bem takes chord, twist and aerofoil as spanwise tables
+16. **Aerodynamics only.** bem takes chord, twist and aerofoil as spanwise tables
     and returns loads. It builds no section geometry, mesh or structural model,
     and assembles no rotor.
-15. **No sibling imports.** `src/` imports NumPy and the standard library alone;
+17. **No sibling imports.** `src/` imports NumPy and the standard library alone;
     bem sits in layer 1 of the suite. Forces are reported in the geometry kernel's
     blade frame B by convention ([U3](docs/u/U3_blade_frame.md)), not by import.
-16. **Parity moves only on purpose.** `tests/data/*_parity.json` record the solver
+18. **Parity moves only on purpose.** `tests/data/*_parity.json` record the solver
     bem replaced; a change that moves those numbers carries the `golden-change`
     label and says why in the changelog.
-17. **XFOIL stays optional.** Every path runs without it; tests that need it skip
+19. **XFOIL stays optional.** Every path runs without it; tests that need it skip
     when `XFOIL_PATH` is unset.

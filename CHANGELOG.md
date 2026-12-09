@@ -6,11 +6,28 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
 - The `slow`, `private_data` and `external` test markers of the shared testing standard are registered, with `--strict-markers`. The XFOIL test is marked `external`. (#16)
-Nothing has been tagged yet; the first release collects everything below.
+- Shared workflows re-pinned to guidelines 795bd94: the bug-log check also takes a bug log split into a folder of area pages (#26).
 
 ### Added
 
+- The R and V manuals: R0 notation and bibliography, R1 the station balance, R2
+  Ning's residual, R3 losses and the high-induction correction, R4 rotor totals, R5
+  polars, R6 chordwise pressure, with V1 to V5 and two tests: a parked, pitched station
+  in the blade frame and the continuity of the Viterna branch (#17).
+
+## [0.2.0] - 2026-12-05
+
+The first tagged release; it collects everything to date.
+
+### Added
+
+- `tests/test_import_boundary.py`: the package imports no other tool and nothing but NumPy and the standard library, and its modules import down-only layers (#21).
+- A public-API snapshot: `tests/golden/api.json` holds every public name and signature, `tests/test_api_snapshot.py` fails when one is removed or changed without a deprecation, and `python scripts/snapshots.py --update` rewrites it after a deliberate change (#21).
+- A typing table in D1 (the whole package at mypy level 3); `disallow_incomplete_defs` is now set, as level 3 asks (#21).
+- The D manual has a bug log, D6, as the shared standard asks (#18).
 - Steady blade-element momentum load case: `aerodynamic_load_case` on an
   `OuterShape` and an `OperatingPoint` (#1, #2, #3).
 - Prandtl tip and hub loss and Buhl's high-induction correction, as labelled loss
@@ -26,8 +43,13 @@ Nothing has been tagged yet; the first release collects everything below.
   `RELEASING.md`, `CITATION.cff`, this changelog and README badges; ruff and mypy
   settings, docstring coverage, doctests and a link check (#12).
 
+### Documentation
+
+- `ARCHITECTURE.md` at the root draws the modules in their layers, the data flow from outer shape to load case and the import rules, as the guidelines' architecture standard asks; D2 includes it. U8 says what is public and holds the "Currently deprecated" table: the pre-B names `z_m`, `force_x_n_per_m` and `force_y_n_per_m`. The docs build renders Mermaid diagrams (`sphinxcontrib-mermaid` in the docs extra) (#22).
+
 ### Changed
 
+- Shared standard re-pinned: AGENTS rule 14 (log a bug when you find it) and the `conventional / bug-log` check; this repository's own rules now number from 15 (#19).
 - **Breaking:** section forces are reported in the kernel's blade frame B
   (`force_X_n_per_m` flapwise, `force_Y_n_per_m` edgewise, span `r_m`); the old
   names read as deprecated aliases (#9).
