@@ -12,6 +12,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- The `slow`, `private_data` and `external` test markers of the shared testing standard are registered, with `--strict-markers`. The XFOIL test is marked `external`. (#16)
 - Shared workflows re-pinned to guidelines 795bd94: the bug-log check also takes a bug log split into a folder of area pages (#26).
 
 ### Added
