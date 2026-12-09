@@ -8,7 +8,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
-- `XfoilRunner` and `XfoilCache` are public top-level names, as the runner and cache `XfoilAnalysis` takes; they were reachable only from `bem.xfoil` (#PR).
+- `XfoilRunner` and `XfoilCache` are public top-level names, as the runner and cache `XfoilAnalysis` takes; they were reachable only from `bem.xfoil` (#28).
 
 ### Changed
 
