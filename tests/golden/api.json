@@ -132,6 +132,15 @@
   },
   "signature": "(runner: 'XfoilRunner | None' = None, scripts: 'XfoilScriptBuilder | None' = None, parser: 'XfoilOutputParser | None' = None, cache: 'XfoilCache | None' = None) -> 'None'"
  },
+ "bem.XfoilCache": {
+  "kind": "class",
+  "members": {
+   "get": "(self, key: 'str') -> 'dict[str, list[float]] | None'",
+   "key": "(coords: 'FloatArray', *args: 'object') -> 'str'",
+   "put": "(self, key: 'str', data: 'dict[str, object]') -> 'None'"
+  },
+  "signature": "(root: 'str | Path | None') -> 'None'"
+ },
  "bem.XfoilCpProvider": {
   "kind": "class",
   "members": {
@@ -143,6 +152,14 @@
   "kind": "class",
   "members": {},
   "signature": ""
+ },
+ "bem.XfoilRunner": {
+  "kind": "class",
+  "members": {
+   "available": "",
+   "run": "(self, script: 'str', workdir: 'Path') -> 'str'"
+  },
+  "signature": "(executable: 'str | None' = None, timeout: 'float' = 60.0) -> 'None'"
  },
  "bem.aerodynamic_load_case": {
   "kind": "function",

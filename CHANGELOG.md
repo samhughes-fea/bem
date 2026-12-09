@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `XfoilRunner` and `XfoilCache` are public top-level names, as the runner and cache `XfoilAnalysis` takes; they were reachable only from `bem.xfoil` (#PR).
+
 ### Changed
 
 - Shared workflows re-pinned to guidelines 795bd94: the bug-log check also takes a bug log split into a folder of area pages (#26).

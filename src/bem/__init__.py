@@ -33,7 +33,7 @@ from bem.pressure import (
     XfoilCpProvider,
 )
 from bem.rotor import RotorLoads, rotor_loads
-from bem.xfoil import XfoilAnalysis, XfoilError, xfoil_polar
+from bem.xfoil import XfoilAnalysis, XfoilCache, XfoilError, XfoilRunner, xfoil_polar
 
 __version__ = "0.2.0"
 
@@ -61,8 +61,10 @@ __all__ = [
     "ThinAerofoilCpProvider",
     "ViternaExtrapolator",
     "XfoilAnalysis",
+    "XfoilCache",
     "XfoilCpProvider",
     "XfoilError",
+    "XfoilRunner",
     "aerodynamic_load_case",
     "rotor_loads",
     "thin_aerofoil_polar",
