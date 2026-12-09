@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0007",
+  "module": "src/bem/stage_log.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "bem.stage_log",
+          "bem.stage_log.RunHeader",
+          "bem.stage_log.StageCollector",
+          "bem.stage_log.StageCollector.emit",
+          "bem.stage_log.StageCollector.take",
+          "bem.stage_log.StagePrinter",
+          "bem.stage_log.StagePrinter.emit",
+          "bem.stage_log.StageReport",
+          "bem.stage_log.StageSlot",
+          "bem.stage_log.StageSlot.set",
+          "bem.stage_log.StageSlot.snapshot",
+          "bem.stage_log.collecting",
+          "bem.stage_log.echoing",
+          "bem.stage_log.fold_reports",
+          "bem.stage_log.report_stage",
+          "bem.stage_log.run_header",
+          "bem.stage_log.stage"
+        ],
+        "coverage": 0.212,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/bem/stage_log.py, max_tokens=8000)",
+    "bundle_hash": "sha256:042b2511f7ff365236f2e793bf10534467cba2395ce87ab75f4b1de4565995e7",
+    "tokens": 2010,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}
