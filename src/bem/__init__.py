@@ -41,7 +41,7 @@ from bem.water import (
 )
 from bem.xfoil import XfoilAnalysis, XfoilCache, XfoilError, XfoilRunner, xfoil_polar
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "FALLBACKS",

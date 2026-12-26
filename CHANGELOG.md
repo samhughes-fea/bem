@@ -6,23 +6,22 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
 ### Added
 
 - The water loads of one blade: `plate_added_mass_per_length`, `plate_added_inertia_per_length`, `buoyancy_per_length` and `cavitation_margin`, with R7, V6 and U9. `SCOPE.md` widens from aerodynamics to the steady fluid loads on one blade; the matrices stay in the structural tools (#34, refs #33).
 - `XfoilRunner` and `XfoilCache` are public top-level names, as the runner and cache `XfoilAnalysis` takes; they were reachable only from `bem.xfoil` (#28).
+- The R and V manuals: R0 notation and bibliography, R1 the station balance, R2
+  Ning's residual, R3 losses and the high-induction correction, R4 rotor totals, R5
+  polars, R6 chordwise pressure, with V1 to V5 and two tests: a parked, pitched station
+  in the blade frame and the continuity of the Viterna branch (#17).
 
 ### Changed
 
 - CI: moves the shared test workflow to guidelines 2df95cc (decision G-0030, samhughes-fea/repository-guidelines#78), which carries the geometry kernel's CI speed-ups: one maths thread per pytest worker, better balanced workers, Python 3.11 before a merge and the other versions nightly, coverage on full runs only. (#31)
 - The `slow`, `private_data` and `external` test markers of the shared testing standard are registered, with `--strict-markers`. The XFOIL test is marked `external`. (#16)
 - Shared workflows re-pinned to guidelines 795bd94: the bug-log check also takes a bug log split into a folder of area pages (#26).
-
-### Added
-
-- The R and V manuals: R0 notation and bibliography, R1 the station balance, R2
-  Ning's residual, R3 losses and the high-induction correction, R4 rotor totals, R5
-  polars, R6 chordwise pressure, with V1 to V5 and two tests: a parked, pitched station
-  in the blade frame and the continuity of the Viterna branch (#17).
 
 ## [0.2.0] - 2026-12-05
 
