@@ -1,0 +1,325 @@
+{
+ "public": {
+  "bem.AerodynamicLoadCase": {
+   "kind": "class",
+   "signature": "(operating_point: 'OperatingPoint', r_m: 'np.ndarray', lift_n_per_m: 'np.ndarray', drag_n_per_m: 'np.ndarray', pitch_moment_nm_per_m: 'np.ndarray', force_X_n_per_m: 'np.ndarray', force_Y_n_per_m: 'np.ndarray', inflow_angle_rad: 'np.ndarray', angle_of_attack_rad: 'np.ndarray', axial_induction: 'np.ndarray', tangential_induction: 'np.ndarray', loss_factor: 'np.ndarray | None' = None, loss_model: 'str' = 'none', convergence_history: 'tuple[np.ndarray, ...]' = (), relative_speed_m_s: 'np.ndarray | None' = None, lift_coefficient: 'np.ndarray | None' = None, drag_coefficient: 'np.ndarray | None' = None, normal_force_n_per_m: 'np.ndarray | None' = None, tangential_force_n_per_m: 'np.ndarray | None' = None, used_fallback: 'np.ndarray | None' = None, free_stream: 'np.ndarray | None' = None, fallback: 'str' = 'none', reynolds: 'np.ndarray | None' = None, pressure: 'tuple[CpCurve, ...]' = ()) -> None",
+   "attributes": [
+    "angle_of_attack_rad",
+    "axial_induction",
+    "convergence_history",
+    "drag_coefficient",
+    "drag_n_per_m",
+    "fallback",
+    "force_X_n_per_m",
+    "force_Y_n_per_m",
+    "free_stream",
+    "inflow_angle_rad",
+    "lift_coefficient",
+    "lift_n_per_m",
+    "loss_factor",
+    "loss_model",
+    "normal_force_n_per_m",
+    "operating_point",
+    "pitch_moment_nm_per_m",
+    "pressure",
+    "r_m",
+    "relative_speed_m_s",
+    "reynolds",
+    "tangential_force_n_per_m",
+    "tangential_induction",
+    "used_fallback"
+   ]
+  },
+  "bem.CpCurve": {
+   "kind": "class",
+   "signature": "(x_upper: 'np.ndarray', cp_upper: 'np.ndarray', x_lower: 'np.ndarray', cp_lower: 'np.ndarray', alpha_deg: 'float', converged: 'bool' = True) -> None",
+   "members": {
+    "at": "(self, xc: 'np.ndarray', upper: 'np.ndarray') -> 'np.ndarray'",
+    "cp_min": "property -> float"
+   },
+   "attributes": [
+    "alpha_deg",
+    "converged",
+    "cp_lower",
+    "cp_upper",
+    "x_lower",
+    "x_upper"
+   ]
+  },
+  "bem.CpProvider": {
+   "kind": "class",
+   "bases": [
+    "abc.ABC"
+   ],
+   "signature": "()",
+   "members": {
+    "curve": "(self, aerofoil: 'str', alpha_deg: 'float', reynolds: 'float', cn: 'float') -> 'CpCurve'"
+   }
+  },
+  "bem.FALLBACKS": {
+   "kind": "constant",
+   "value": "('none', 'ning')"
+  },
+  "bem.FALLBACK_NING": {
+   "kind": "constant",
+   "value": "'ning'"
+  },
+  "bem.FALLBACK_NONE": {
+   "kind": "constant",
+   "value": "'none'"
+  },
+  "bem.Inflow": {
+   "kind": "class",
+   "signature": "(speed_m_s: 'float', density_kg_m3: 'float' = 1.225, dynamic_viscosity_pa_s: 'float | None' = None) -> None",
+   "attributes": [
+    "density_kg_m3",
+    "dynamic_viscosity_pa_s",
+    "speed_m_s"
+   ]
+  },
+  "bem.LOSS_MODELS": {
+   "kind": "constant",
+   "value": "('none', 'prandtl', 'prandtl_buhl')"
+  },
+  "bem.LOSS_NONE": {
+   "kind": "constant",
+   "value": "'none'"
+  },
+  "bem.LOSS_PRANDTL": {
+   "kind": "constant",
+   "value": "'prandtl'"
+  },
+  "bem.LOSS_PRANDTL_BUHL": {
+   "kind": "constant",
+   "value": "'prandtl_buhl'"
+  },
+  "bem.OperatingPoint": {
+   "kind": "class",
+   "signature": "(inflow: 'Inflow', rotor_speed_rad_s: 'float', pitch_deg: 'float', n_blades: 'int', station_inflow: 'StationInflow | None' = None) -> None",
+   "members": {
+    "station_speeds": "(self, n_stations: 'int') -> 'tuple[tuple[float, ...], tuple[float, ...]]'"
+   },
+   "attributes": [
+    "inflow",
+    "n_blades",
+    "pitch_deg",
+    "rotor_speed_rad_s",
+    "station_inflow"
+   ]
+  },
+  "bem.OuterShape": {
+   "kind": "class",
+   "signature": "(r_m: 'Sequence[float]', chord_m: 'Sequence[float]', twist_deg: 'Sequence[float]', aerofoil: 'Sequence[str]', hub_radius_m: 'float | None' = None, tip_radius_m: 'float | None' = None, width_m: 'Sequence[float] | None' = None) -> None",
+   "attributes": [
+    "aerofoil",
+    "chord_m",
+    "hub_radius_m",
+    "r_m",
+    "tip_radius_m",
+    "twist_deg",
+    "width_m"
+   ]
+  },
+  "bem.Polar": {
+   "kind": "class",
+   "signature": "(alpha: 'np.ndarray', cl: 'np.ndarray', cd: 'np.ndarray', cm: 'np.ndarray | None' = None) -> None",
+   "members": {
+    "at": "(self, alpha: 'np.ndarray | float') -> 'tuple[np.ndarray, np.ndarray]'",
+    "blended": "(self, other: 'Polar', weight: 'float') -> 'Polar'",
+    "cm_at": "(self, alpha: 'np.ndarray | float') -> 'np.ndarray'",
+    "cylinder": "staticmethod (cd: 'float' = 0.5) -> 'Polar'"
+   },
+   "attributes": [
+    "alpha",
+    "cd",
+    "cl",
+    "cm"
+   ]
+  },
+  "bem.PolarExtrapolator": {
+   "kind": "class",
+   "bases": [
+    "abc.ABC"
+   ],
+   "signature": "()",
+   "members": {
+    "extend": "(self, polar: 'Polar') -> 'Polar'"
+   }
+  },
+  "bem.RotorLoads": {
+   "kind": "class",
+   "signature": "(thrust_n: 'float', torque_nm: 'float', power_w: 'float', power_coefficient: 'float', thrust_coefficient: 'float', reference_speed_m_s: 'float') -> None",
+   "attributes": [
+    "power_coefficient",
+    "power_w",
+    "reference_speed_m_s",
+    "thrust_coefficient",
+    "thrust_n",
+    "torque_nm"
+   ]
+  },
+  "bem.SectionPolar": {
+   "kind": "type",
+   "value": "collections.Callable[[str, float], tuple[float, float, float]]"
+  },
+  "bem.StallAwareCpProvider": {
+   "kind": "class",
+   "bases": [
+    "bem.CpProvider",
+    "abc.ABC"
+   ],
+   "signature": "(attached: 'CpProvider', stall_deg: 'float' = 12.0, windward: 'float' = 1.0, leeward: 'float' = -0.6) -> 'None'",
+   "members": {
+    "curve": "(self, aerofoil: 'str', alpha_deg: 'float', reynolds: 'float', cn: 'float') -> 'CpCurve'"
+   },
+   "attributes": [
+    "attached",
+    "leeward",
+    "stall_deg",
+    "windward"
+   ]
+  },
+  "bem.StationInflow": {
+   "kind": "class",
+   "signature": "(axial_m_s: 'Sequence[float]', tangential_m_s: 'Sequence[float] | None' = None) -> None",
+   "attributes": [
+    "axial_m_s",
+    "tangential_m_s"
+   ]
+  },
+  "bem.StationPolars": {
+   "kind": "class",
+   "signature": "(radii: 'Sequence[float]', polars: 'Sequence[Polar]') -> 'None'",
+   "members": {
+    "coefficients": "(self, alpha: 'np.ndarray | float', r: 'np.ndarray | float') -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'",
+    "section_polar": "(self, radius_of: 'Mapping[str, float]') -> 'SectionPolar'"
+   },
+   "attributes": [
+    "polars",
+    "radii"
+   ]
+  },
+  "bem.ThinAerofoilCpProvider": {
+   "kind": "class",
+   "bases": [
+    "bem.CpProvider",
+    "abc.ABC"
+   ],
+   "signature": "()",
+   "members": {
+    "curve": "(self, aerofoil: 'str', alpha_deg: 'float', reynolds: 'float', cn: 'float') -> 'CpCurve'"
+   }
+  },
+  "bem.ViternaExtrapolator": {
+   "kind": "class",
+   "bases": [
+    "bem.PolarExtrapolator",
+    "abc.ABC"
+   ],
+   "signature": "(aspect_ratio: 'float' = 10.0, n_points: 'int' = 36) -> 'None'",
+   "members": {
+    "extend": "(self, polar: 'Polar') -> 'Polar'"
+   },
+   "attributes": [
+    "cd_max",
+    "n_points"
+   ]
+  },
+  "bem.XfoilAnalysis": {
+   "kind": "class",
+   "signature": "(runner: 'XfoilRunner | None' = None, scripts: 'XfoilScriptBuilder | None' = None, parser: 'XfoilOutputParser | None' = None, cache: 'XfoilCache | None' = None) -> 'None'",
+   "members": {
+    "cp": "(self, coords: 'FloatArray', re: 'float', ncrit: 'float', alpha: 'float', max_retries: 'int' = 4, step: 'float' = 0.25) -> 'XfoilCp'",
+    "polar": "(self, coords: 'FloatArray', re: 'float', ncrit: 'float', alpha_min: 'float', alpha_max: 'float', step: 'float') -> 'XfoilPolar'"
+   },
+   "attributes": [
+    "cache",
+    "parser",
+    "runner",
+    "scripts"
+   ]
+  },
+  "bem.XfoilCache": {
+   "kind": "class",
+   "signature": "(root: 'str | Path | None') -> 'None'",
+   "members": {
+    "get": "(self, key: 'str') -> 'dict[str, list[float]] | None'",
+    "key": "staticmethod (coords: 'FloatArray', *args: 'object') -> 'str'",
+    "put": "(self, key: 'str', data: 'dict[str, object]') -> 'None'"
+   },
+   "attributes": [
+    "root"
+   ]
+  },
+  "bem.XfoilCpProvider": {
+   "kind": "class",
+   "bases": [
+    "bem.CpProvider",
+    "abc.ABC"
+   ],
+   "signature": "(sections: 'Mapping[str, np.ndarray]', ncrit: 'float', analysis: 'XfoilAnalysis | None' = None) -> 'None'",
+   "members": {
+    "curve": "(self, aerofoil: 'str', alpha_deg: 'float', reynolds: 'float', cn: 'float') -> 'CpCurve'"
+   },
+   "attributes": [
+    "analysis",
+    "ncrit",
+    "sections"
+   ]
+  },
+  "bem.XfoilError": {
+   "kind": "class",
+   "bases": [
+    "RuntimeError",
+    "Exception",
+    "BaseException"
+   ],
+   "signature": ""
+  },
+  "bem.XfoilRunner": {
+   "kind": "class",
+   "signature": "(executable: 'str | None' = None, timeout: 'float' = 60.0) -> 'None'",
+   "members": {
+    "available": "property -> bool",
+    "run": "(self, script: 'str', workdir: 'Path') -> 'str'"
+   },
+   "attributes": [
+    "executable",
+    "timeout"
+   ]
+  },
+  "bem.aerodynamic_load_case": {
+   "kind": "function",
+   "signature": "(outer_shape: 'OuterShape', operating_point: 'OperatingPoint', polar: 'SectionPolar', *, loss_model: 'str' = 'none', fallback: 'str' = 'none', pressure: 'CpProvider | None' = None) -> 'AerodynamicLoadCase'"
+  },
+  "bem.buoyancy_per_length": {
+   "kind": "function",
+   "signature": "(density_kg_m3: 'npt.ArrayLike', displaced_area_m2: 'npt.ArrayLike', gravity_m_s2: 'npt.ArrayLike') -> 'np.ndarray | float'"
+  },
+  "bem.cavitation_margin": {
+   "kind": "function",
+   "signature": "(cp_min: 'npt.ArrayLike', relative_speed_m_s: 'npt.ArrayLike', depth_m: 'npt.ArrayLike', *, density_kg_m3: 'npt.ArrayLike', vapour_pressure_pa: 'npt.ArrayLike', surface_pressure_pa: 'npt.ArrayLike', gravity_m_s2: 'npt.ArrayLike') -> 'np.ndarray | float'"
+  },
+  "bem.plate_added_inertia_per_length": {
+   "kind": "function",
+   "signature": "(density_kg_m3: 'npt.ArrayLike', chord_m: 'npt.ArrayLike') -> 'np.ndarray | float'"
+  },
+  "bem.plate_added_mass_per_length": {
+   "kind": "function",
+   "signature": "(density_kg_m3: 'npt.ArrayLike', chord_m: 'npt.ArrayLike') -> 'np.ndarray | float'"
+  },
+  "bem.rotor_loads": {
+   "kind": "function",
+   "signature": "(case: 'AerodynamicLoadCase', outer_shape: 'OuterShape') -> 'RotorLoads'"
+  },
+  "bem.thin_aerofoil_polar": {
+   "kind": "function",
+   "signature": "(cl_alpha: 'float' = 6.283185307179586, alpha0_deg: 'float' = -2.0, stall_deg: 'float' = 12.0, cd0: 'float' = 0.01, k: 'float' = 0.01, extrapolator: 'PolarExtrapolator | None' = None) -> 'Polar'"
+  },
+  "bem.xfoil_polar": {
+   "kind": "function",
+   "signature": "(analysis: 'XfoilAnalysis', coords: 'FloatArray', reynolds: 'float', ncrit: 'float', alpha_min_deg: 'float', alpha_max_deg: 'float', step_deg: 'float', extrapolator: 'PolarExtrapolator | None' = None) -> 'Polar'"
+  }
+ },
+ "inner": {}
+}
