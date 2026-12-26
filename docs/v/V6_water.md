@@ -1,0 +1,40 @@
+# V6 · Water loads
+
+## Scope
+
+Checks [R7](../r/R7_water.md): the flat plate's added mass and inertia, the buoyancy and
+the cavitation margin.
+
+## Method
+
+- **Added mass and inertia.** The integrals of the potential jump in (R7.1) and (R7.2),
+  by 40-point Gauss quadrature, for chords of 0.3, 1 and 4.5 m, and the cross term.
+- **Buoyancy.** Hydrostatic pressure summed round an ellipse, $1.6 \times 0.3$ m at 12 m
+  depth, against (R7.3).
+- **Cavitation.** The margin at the $C_p$ that brings the local pressure to the vapour
+  pressure, for three speeds and depths; its sign on either side.
+
+## Results
+
+| Check | Result |
+|---|---|
+| Added mass and added inertia | $10^{-12}$ relative |
+| Heave–pitch cross term about mid-chord | zero to $10^{-12} c^3$ |
+| Buoyancy; sideways force | $10^{-10}$ relative; zero to $10^{-9}$ of the buoyancy |
+| Margin at the vapour pressure | zero to $10^{-12}$; negative below it, positive when deeper |
+
+## Limits
+
+These are checks of the closed forms. No added mass is compared with a tank test, and
+no margin with an observed inception.
+
+## In CI
+
+| Check | Tolerance in the test |
+|---|---|
+| Plate coefficients | $10^{-12}$ relative (`test_plate_coefficients_match_the_surface_potential`) |
+| Buoyancy | $10^{-10}$ relative (`test_buoyancy_is_the_pressure_integral_round_the_section`) |
+| Cavitation margin | $10^{-12}$ (`test_cavitation_margin_is_zero_when_the_lowest_pressure_is_the_vapour_pressure`) |
+| Shapes and refused inputs | exact (`test_arrays_broadcast_and_scalars_return_floats`, `test_inputs_out_of_range_are_refused`) |
+
+All in `tests/test_water.py`.

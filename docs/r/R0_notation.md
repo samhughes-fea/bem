@@ -53,6 +53,12 @@ here in the same change.
 | $C_p$, $\Delta C_p$ | Pressure coefficient and its jump across the chord | – | [R6](R6_pressure.md) |
 | $c_n$ | Chord-normal force coefficient $C_l\cos\alpha + C_d\sin\alpha$ | – | (R6.1) |
 | $\mathit{Re}$ | Section Reynolds number $\rho W c/\mu$ | – | (R1.13) |
+| $b$ | Half chord $c/2$ in the added mass | m | [R7](R7_water.md) |
+| $m_a$, $I_a$ | Added mass and added pitch inertia per unit span | kg/m, kg·m²/m | (R7.1), (R7.2) |
+| $A$, $q_b$ | Displaced area and buoyancy per unit span | m², N/m | (R7.3) |
+| $g$, $h$ | Gravity and depth below the free surface | m/s², m | (R7.4) |
+| $p_s$, $p_v$ | Pressure at the free surface and vapour pressure | Pa | (R7.4) |
+| $\sigma$ (in R7) | Cavitation number; in R1 and R2 it is the solidity | – | (R7.4) |
 
 ## Abbreviations
 

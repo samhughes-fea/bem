@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bem"
 dynamic = ["version"]
-description = "Steady blade-element momentum loads from spanwise chord, twist and aerofoil"
+description = "Steady fluid loads on one blade: blade-element momentum, chordwise pressure and water loads"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

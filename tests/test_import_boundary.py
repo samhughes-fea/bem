@@ -11,7 +11,7 @@ in a lower layer:
     3  load
     2  pressure
     1  ning, xfoil
-    0  losses, polars, stage_log
+    0  losses, polars, stage_log, water
 
 Imports under ``if TYPE_CHECKING:`` are for annotations only and are not counted.
 Every other import is checked, including ones inside functions.
@@ -29,7 +29,7 @@ SUITE = {"implicit_geometry_kernel", "laminate_constitutive_model", "plybook", "
          "anisotropic_section_model", "onedfem", "rotor_dynamics"}
 THIRD_PARTY = {"numpy"}
 LAYERS = {
-    "losses": 0, "polars": 0, "stage_log": 0,
+    "losses": 0, "polars": 0, "stage_log": 0, "water": 0,
     "ning": 1, "xfoil": 1,
     "pressure": 2,
     "load": 3,

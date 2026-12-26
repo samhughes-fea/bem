@@ -36,13 +36,14 @@ flowchart LR
 ## Modules
 
 Bottom layer first. Each module imports only modules above it in this table; the
-layers are `losses`, `polars`, `stage_log` (0) < `ning`, `xfoil` (1) < `pressure` (2) <
+layers are `losses`, `polars`, `stage_log`, `water` (0) < `ning`, `xfoil` (1) < `pressure` (2) <
 `load` (3) < `rotor` (4).
 
 | Module | Role | Depends on |
 |--------|------|------------|
 | `losses` | Prandtl tip and hub loss, Buhl's high-induction correction. | — |
 | `stage_log` | Wall-clock stage reports on one shared logger. | — |
+| `water` | Added mass, buoyancy and the cavitation margin per station, closed forms on the caller's numbers. | — |
 | `ning` | Ning's guaranteed-convergence residual for one station. | `losses` |
 | `polars` | `Polar`, Viterna extrapolation, spanwise interpolation, the thin-aerofoil polar. | — (names `load.SectionPolar` for type checking only) |
 | `xfoil` | The XFOIL driver: scripts, runs, parsing, caching. | `polars` |
@@ -77,3 +78,4 @@ The package's `__init__.py` re-exports every public name (its `__all__`); import
 | XFOIL runs | `xfoil.py` |
 | Chordwise pressure | `pressure.py` |
 | Rotor totals | `rotor.py` |
+| Water loads | `water.py` |
