@@ -1,6 +1,6 @@
 # bem
 
-Steady blade-element momentum for one blade: the outer shape, inflow, rotor speed and pitch in, an aerodynamic load case in the kernel's blade frame out, with the section polars and chordwise pressure it uses. No mesh, no structural stiffness and no rotor assembly.
+Steady blade-element momentum for one blade: the outer shape, inflow, rotor speed and pitch in, an aerodynamic load case in the kernel's blade frame out, with the section polars and chordwise pressure it uses. It also gives the added mass, buoyancy and cavitation margin of a blade in water. No mesh, no structural stiffness and no rotor assembly.
 
 The documentation follows the suite's shared
 [documentation standard](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/documentation.md):
@@ -17,6 +17,7 @@ evidence that it computes it correctly, and **D** records how it is developed.
   [V3](v/V3_losses.md), [V4](v/V4_native_parity.md).
 - **Polars and surface pressure:** [R5](r/R5_polars.md), [R6](r/R6_pressure.md) and
   [V5](v/V5_polars_pressure.md).
+- **A blade in water:** [U9](u/U9_water.md), [R7](r/R7_water.md) and [V6](v/V6_water.md).
 
 How bem fits with the other tools of the suite, and what it must never hold, is
 in the shared [repository types](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/repo-types.md)

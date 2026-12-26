@@ -9,7 +9,8 @@
 [![licence](https://img.shields.io/github/license/samhughes-fea/bem?label=licence)](LICENSE)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
-Steady blade-element momentum for one blade.
+Steady fluid loads on one blade: blade-element momentum, section polars, chordwise
+pressure, and the added mass, buoyancy and cavitation margin of a blade in water.
 
 **Documentation: <https://samhughes-fea.github.io/bem/>** (use and development
 manuals, and the API reference). What belongs here: [SCOPE.md](SCOPE.md); rules for
@@ -68,6 +69,30 @@ XFOIL is optional. `XfoilAnalysis` runs alpha sweeps and Cp distributions on uni
 `aerodynamic_load_case(..., pressure=provider)` stores on the load case the chordwise Cp of each station at its solved angle of attack and Reynolds number (`ρ W c / μ`, which needs `Inflow(dynamic_viscosity_pa_s=...)`). Providers are `XfoilCpProvider` (XFOIL on the caller's coordinates, keyed by aerofoil label), `ThinAerofoilCpProvider` (thin-aerofoil loading that integrates to `cn`) and `StallAwareCpProvider` (a separated flat-plate shape beyond stall). The curves have no mesh: mapping them onto a surface belongs to the caller.
 
 `tests/test_polars_and_pressure.py` checks Viterna, the cylinder blend, spanwise interpolation and the Cp shapes against values recorded from the code the orchestrator used to carry.
+
+## Water loads
+
+Four functions give what a blade in water carries at each station. They take numbers or arrays, and the caller supplies the chord, displaced area, density, depth and pressures.
+
+* `plate_added_mass_per_length(ρ, c)` is `ρ π (c/2)²`, the added mass of a flat plate moving normal to its chord. It acts at the mid-chord.
+* `plate_added_inertia_per_length(ρ, c)` is `ρ π (c/2)⁴ / 8`, its added pitch inertia about the mid-chord.
+* `buoyancy_per_length(ρ, A, g)` is `ρ A g`, against gravity, through the centroid of the displaced area.
+* `cavitation_margin(cp_min, relative_speed, depth, ...)` is the cavitation number plus the lowest pressure coefficient. A negative margin means cavitation.
+
+```python
+import numpy as np
+from bem import cavitation_margin, plate_added_mass_per_length
+
+mass = plate_added_mass_per_length(1025.0, np.array([1.6, 1.1, 0.7]))  # kg/m at three stations
+margin = cavitation_margin(
+    cp_min=np.array([-1.2, -1.5, -1.8]),
+    relative_speed_m_s=np.array([4.0, 7.0, 10.0]),
+    depth_m=np.array([28.0, 25.0, 22.0]),
+    density_kg_m3=1025.0, vapour_pressure_pa=1700.0, surface_pressure_pa=101325.0, gravity_m_s2=9.81,
+)
+```
+
+The added mass is potential flow round a plate, not a measured coefficient. Putting these numbers on beam or shell elements belongs to the structural models.
 
 ## Public API
 

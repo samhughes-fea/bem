@@ -2,5 +2,5 @@
 
 ```{include} ../../README.md
 :start-after: "## Polars and chordwise pressure"
-:end-before: "## Public API"
+:end-before: "## Water loads"
 ```

@@ -1,4 +1,4 @@
-"""Steady blade-element momentum aerodynamic loads."""
+"""Steady fluid loads on one blade: blade-element momentum, chordwise pressure and water loads."""
 
 from bem.load import (
     FALLBACK_NING,
@@ -33,6 +33,12 @@ from bem.pressure import (
     XfoilCpProvider,
 )
 from bem.rotor import RotorLoads, rotor_loads
+from bem.water import (
+    buoyancy_per_length,
+    cavitation_margin,
+    plate_added_inertia_per_length,
+    plate_added_mass_per_length,
+)
 from bem.xfoil import XfoilAnalysis, XfoilCache, XfoilError, XfoilRunner, xfoil_polar
 
 __version__ = "0.2.0"
@@ -66,6 +72,10 @@ __all__ = [
     "XfoilError",
     "XfoilRunner",
     "aerodynamic_load_case",
+    "buoyancy_per_length",
+    "cavitation_margin",
+    "plate_added_inertia_per_length",
+    "plate_added_mass_per_length",
     "rotor_loads",
     "thin_aerofoil_polar",
     "xfoil_polar",

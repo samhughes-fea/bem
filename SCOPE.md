@@ -3,8 +3,9 @@
 **Type: tool** ([repository types](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/repo-types.md)),
 layer 1 of the suite: it imports no other tool.
 
-`bem` is steady blade-element momentum for one blade: the outer shape, inflow,
-rotor speed and pitch in, an aerodynamic load case out.
+`bem` is the steady fluid loads on one blade, in air or water, without a mesh. Its core
+is blade-element momentum: the outer shape, inflow, rotor speed and pitch in, an
+aerodynamic load case out.
 
 ## In scope
 
@@ -16,13 +17,17 @@ rotor speed and pitch in, an aerodynamic load case out.
 - Section polars: tables, Viterna extrapolation, the cylinder and blends, spanwise
   interpolation, and XFOIL sweeps on coordinates the caller supplies.
 - Chordwise pressure at each station's solved angle of attack.
+- Water loads per station: flat-plate added mass and added pitch inertia, buoyancy, and
+  the cavitation margin, from the chord, displaced area, density and depth the caller
+  supplies.
 
 ## Out of scope
 
 | Topic | Where it belongs |
 | --- | --- |
 | Blade geometry, section coordinates and frames | [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) |
-| Structural models, sections and modes | [shell-fem](https://github.com/samhughes-fea/shell-fem), [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model), [1d-fem](https://github.com/samhughes-fea/1d-fem) |
+| Element matrices of the added mass and buoyancy, structural models, sections and modes | [shell-fem](https://github.com/samhughes-fea/shell-fem), [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model), [1d-fem](https://github.com/samhughes-fea/1d-fem) |
 | Rotor assembly and modal response | [rotor-dynamics](https://github.com/samhughes-fea/rotor-dynamics) |
+| Water density, depth, waves and current at a site | the orchestrator |
 | Unsteady aerodynamics, wake models and CFD | not planned |
 | Load cases for one design campaign | the orchestrator |

@@ -13,7 +13,8 @@ How to install and call bem, its conventions, and every public name.
 | U6 | [Rotor totals](U6_rotor_totals.md) |
 | U7 | [Polars and chordwise pressure](U7_polars_pressure.md) |
 | U8 | [Stability and deprecation](U8_stability.md) |
-| U9 | [API reference](../api/index.md), generated from the docstrings |
+| U9 | [Water loads](U9_water.md) |
+| U10 | [API reference](../api/index.md), generated from the docstrings |
 
 ```{toctree}
 :maxdepth: 1
@@ -27,5 +28,6 @@ U5_inflow
 U6_rotor_totals
 U7_polars_pressure
 U8_stability
+U9_water
 ../api/index
 ```

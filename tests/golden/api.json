@@ -165,6 +165,22 @@
   "kind": "function",
   "signature": "(outer_shape: 'OuterShape', operating_point: 'OperatingPoint', polar: 'SectionPolar', *, loss_model: 'str' = 'none', fallback: 'str' = 'none', pressure: 'CpProvider | None' = None) -> 'AerodynamicLoadCase'"
  },
+ "bem.buoyancy_per_length": {
+  "kind": "function",
+  "signature": "(density_kg_m3: 'npt.ArrayLike', displaced_area_m2: 'npt.ArrayLike', gravity_m_s2: 'npt.ArrayLike') -> 'np.ndarray | float'"
+ },
+ "bem.cavitation_margin": {
+  "kind": "function",
+  "signature": "(cp_min: 'npt.ArrayLike', relative_speed_m_s: 'npt.ArrayLike', depth_m: 'npt.ArrayLike', *, density_kg_m3: 'npt.ArrayLike', vapour_pressure_pa: 'npt.ArrayLike', surface_pressure_pa: 'npt.ArrayLike', gravity_m_s2: 'npt.ArrayLike') -> 'np.ndarray | float'"
+ },
+ "bem.plate_added_inertia_per_length": {
+  "kind": "function",
+  "signature": "(density_kg_m3: 'npt.ArrayLike', chord_m: 'npt.ArrayLike') -> 'np.ndarray | float'"
+ },
+ "bem.plate_added_mass_per_length": {
+  "kind": "function",
+  "signature": "(density_kg_m3: 'npt.ArrayLike', chord_m: 'npt.ArrayLike') -> 'np.ndarray | float'"
+ },
  "bem.rotor_loads": {
   "kind": "function",
   "signature": "(case: 'AerodynamicLoadCase', outer_shape: 'OuterShape') -> 'RotorLoads'"

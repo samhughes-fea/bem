@@ -15,6 +15,7 @@ each V document links back.
 | [V3](V3_losses.md) | Losses and the high-induction correction | Prandtl's closed form and limits, Buhl's continuity and monotonicity, their effect on solved stations | [R3](../r/R3_losses.md) | `test_losses.py` |
 | [V4](V4_native_parity.md) | Parity with the predecessor solver | Thirteen operating states covering every path, station by station and in total | R1–R4 | `test_native_parity.py` |
 | [V5](V5_polars_pressure.md) | Polars and chordwise pressure | Viterna continuity and full circle, interpolation and blends, the thin-aerofoil integral, the separated shape, XFOIL | [R5](../r/R5_polars.md), [R6](../r/R6_pressure.md) | `test_polars_and_pressure.py` |
+| [V6](V6_water.md) | Water loads | The plate's added mass and inertia from the potential, buoyancy from the pressure integral, the margin at the vapour pressure | [R7](../r/R7_water.md) | `test_water.py` |
 
 No check yet compares a rotor with measured loads or with another BEM code on a
 published reference rotor; that is the next validation to add.
@@ -28,4 +29,5 @@ V2_glauert_rotor
 V3_losses
 V4_native_parity
 V5_polars_pressure
+V6_water
 ```
