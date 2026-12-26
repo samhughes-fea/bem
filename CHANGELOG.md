@@ -8,7 +8,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
-- The water loads of one blade: `plate_added_mass_per_length`, `plate_added_inertia_per_length`, `buoyancy_per_length` and `cavitation_margin`, with R7, V6 and U9. `SCOPE.md` widens from aerodynamics to the steady fluid loads on one blade; the matrices stay in the structural tools (#@N, refs #@I).
+- The water loads of one blade: `plate_added_mass_per_length`, `plate_added_inertia_per_length`, `buoyancy_per_length` and `cavitation_margin`, with R7, V6 and U9. `SCOPE.md` widens from aerodynamics to the steady fluid loads on one blade; the matrices stay in the structural tools (#34, refs #33).
 - `XfoilRunner` and `XfoilCache` are public top-level names, as the runner and cache `XfoilAnalysis` takes; they were reachable only from `bem.xfoil` (#28).
 
 ### Changed
