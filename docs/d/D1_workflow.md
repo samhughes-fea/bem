@@ -8,7 +8,7 @@ pip install -r requirements/lint.txt
 ruff check .
 mypy
 pytest -q
-python scripts/snapshots.py   # the public-API snapshot (--update after a deliberate change)
+python ../repository-guidelines/shared/public_api.py . --repo bem   # the public API (below)
 ```
 
 `.github/workflows/tests.yml` calls the suite's shared test workflow
@@ -32,17 +32,22 @@ weekly, and publishes it to GitHub Pages from `main` (Settings > Pages > Source 
 `README.md`, so the README stays the single source until those sections move into the
 manual; renaming a README heading that a page includes fails the build.
 
-## Public-API snapshot
+## Public API record
 
-`tests/golden/api.json` lists every name in the package's `__all__` with its call
-signature and its public methods' signatures, and `tests/test_api_snapshot.py`
-compares the package with it. Adding a name or an optional parameter after the
-existing ones passes; removing or changing one fails until it has been deprecated
-for a release
-([API stability](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/api-stability.md)).
-A new public name goes into the snapshot in the pull request that adds it. After a
-deliberate change, run `python scripts/snapshots.py --update`, label the pull request
-`golden-change` and say why in `CHANGELOG.md`.
+`tests/golden/public-api.json` records every name in the package's `__all__`: a
+function's signature, a class's members and attributes, a constant's value. The suite's
+shared check compares the code with it, and with `main`
+([API stability](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/api-stability.md#checks)).
+Adding a name or an optional last parameter passes; removing or changing a name
+needs a deprecation first, then the `breaking` label.
+
+A pull request that adds or changes a public name rewrites the record. With a
+checkout of the guidelines beside this one, on Python 3.11 (the version CI checks with):
+
+```bash
+pip install pyyaml
+python ../repository-guidelines/shared/public_api.py . --repo bem --update
+```
 
 ## Typing
 
