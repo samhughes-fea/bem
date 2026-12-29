@@ -20,6 +20,8 @@ aerodynamic load case out.
 - Water loads per station: flat-plate added mass and added pitch inertia, buoyancy, and
   the cavitation margin, from the chord, displaced area, density and depth the caller
   supplies.
+- The added mass of the blade's outline as one flat plate of finite span, as a matrix
+  between rows along the span. Its panels are internal: no mesh goes in or out.
 
 ## Out of scope
 

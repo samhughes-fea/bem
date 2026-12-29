@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `finite_plate_added_mass` and its result `FinitePlateAddedMass`: the added mass of the blade's outline as one plate, with the water that flows along the span and round the tips, as matrices that serve every mode. It is an option; the strip coefficients are unchanged. R8 and V7 hold the theory and the checks against exact solutions and measured plates (#PR).
+
 ### Changed
 
 - The public API is checked by the suite's shared script (guidelines decision G-0031): `tests/golden/public-api.json` records every public name in full, and a pull request that removes or changes one needs the `breaking` label. The repository's own snapshot script and test are gone (#38).

@@ -72,7 +72,7 @@ XFOIL is optional. `XfoilAnalysis` runs alpha sweeps and Cp distributions on uni
 
 ## Water loads
 
-Four functions give what a blade in water carries at each station. They take numbers or arrays, and the caller supplies the chord, displaced area, density, depth and pressures.
+These functions give what a blade in water carries. The first four work station by station: they take numbers or arrays, and the caller supplies the chord, displaced area, density, depth and pressures.
 
 * `plate_added_mass_per_length(ρ, c)` is `ρ π (c/2)²`, the added mass of a flat plate moving normal to its chord. It acts at the mid-chord.
 * `plate_added_inertia_per_length(ρ, c)` is `ρ π (c/2)⁴ / 8`, its added pitch inertia about the mid-chord.
@@ -93,6 +93,21 @@ margin = cavitation_margin(
 ```
 
 The added mass is potential flow round a plate, not a measured coefficient. Putting these numbers on beam or shell elements belongs to the structural models.
+
+`plate_added_mass_per_length` treats each strip as part of an endless plate. That counts too much water in bending: a steel plate five chords long comes out 8% low in its first bending frequency and 12% low in its third. `finite_plate_added_mass` is the option that lets the water flow along the span and round the tips:
+
+```python
+from bem import finite_plate_added_mass
+
+plate = finite_plate_added_mass(1025.0, span_m=[0.0, 2.0, 10.0], chord_m=[1.6, 1.6, 0.7])
+shape = (plate.span_m / 10.0) ** 2      # normal displacement of the mid-chord where the plate asks for it
+force = plate.heave_kg @ shape          # inertia force on each row for that acceleration, N
+factor = plate.heave_factor(shape)      # added mass in this shape over strip theory's
+```
+
+* `heave_kg` and `pitch_kg_m2` are symmetric matrices between the rows at `span_m`. One pair serves every mode. A structural model with shape functions `N` at `span_m` adds `N.T @ heave_kg @ N` to its mass matrix.
+* `heave_factor` is for a model that takes only a mass per unit length. Scale `plate_added_mass_per_length` by it and solve once per bending mode, because each mode has its own factor.
+* Twist, sweep and thickness are left out; [R8](https://samhughes-fea.github.io/bem/r/R8_finite_plate.html) says how little they matter, and [V7](https://samhughes-fea.github.io/bem/v/V7_finite_plate.html) holds the comparison with measurements.
 
 ## Public API
 

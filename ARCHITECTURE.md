@@ -36,11 +36,12 @@ flowchart LR
 ## Modules
 
 Bottom layer first. Each module imports only modules above it in this table; the
-layers are `losses`, `polars`, `stage_log`, `water` (0) < `ning`, `xfoil` (1) < `pressure` (2) <
+layers are `finite_plate`, `losses`, `polars`, `stage_log`, `water` (0) < `ning`, `xfoil` (1) < `pressure` (2) <
 `load` (3) < `rotor` (4).
 
 | Module | Role | Depends on |
 |--------|------|------------|
+| `finite_plate` | Added mass of the blade's outline as one plate of finite span, by vortex rings. | — |
 | `losses` | Prandtl tip and hub loss, Buhl's high-induction correction. | — |
 | `stage_log` | Wall-clock stage reports on one shared logger. | — |
 | `water` | Added mass, buoyancy and the cavitation margin per station, closed forms on the caller's numbers. | — |
@@ -78,4 +79,4 @@ The package's `__init__.py` re-exports every public name (its `__all__`); import
 | XFOIL runs | `xfoil.py` |
 | Chordwise pressure | `pressure.py` |
 | Rotor totals | `rotor.py` |
-| Water loads | `water.py` |
+| Water loads | `water.py`, `finite_plate.py` |
