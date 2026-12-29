@@ -161,14 +161,23 @@ and 21% thick at the tip (an assumed thickness, no twist), against a boundary el
 | (R8.4), frequency error | −0.1% | −0.3% | −1.0% | −1.9% | −2.6% | −3.1% |
 | Strip theory, frequency error | −3.6% | −8.0% | −11.7% | −15.2% | −18.6% | −21.6% |
 
-Those two rows come from the independent check in [issue 42](https://github.com/samhughes-fea/bem/issues/42).
+Those two rows come from the independent check in [issue 42](https://github.com/samhughes-fea/bem/issues/42), which took elliptic sections. Real aerofoils carry
+less in heave than a plate, about 4% less on the public blade of [issue 49](https://github.com/samhughes-fea/bem/issues/49). With that blade's own sections and twist:
+
+| Bending mode | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| (R8.4), empty blade | −1.3% | −1.2% | −1.5% | −1.8% |
+| (R8.4), full of water | −1.1% | −1.0% | −1.2% | −1.6% |
+| Strip theory, empty blade | −4.7% | −8.8% | −12.3% | −15.1% |
+
+All of these compare one calculation with another, not with a measurement.
 
 **Thickness in pitch.** With $\tau$ given as 0 the inertia of a thick section is too heavy by 3% at $\tau = 0.12$, 13% at 0.24, 42% at 0.4 and 284% at 0.7,
 and a round root should have none. With the section's own $\tau$, see the limits of (R7.6).
 
 **Also left out.**
 
-- Motion along the chord moves no water here. Add {py:func}`~bem.edgewise_added_mass_per_length` for it ([R7](R7_water.md), (R7.8)).
+- Motion along the chord moves no water here. Add {py:func}`~bem.edgewise_added_mass_per_length` for it ([R7](R7_water.md), (R7.8)); on a twisted blade the two belong together.
 - The hub, the other blades, a free surface, viscosity and the wake of a blade in a current are left out.
 - A plate that bends across its chord does not move in rigid rows; its chordwise modes are outside (R8.4).
 

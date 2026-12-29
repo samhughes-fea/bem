@@ -18,6 +18,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Fixed
 
+- `edgewise_added_mass_per_length` refuses an outline that crosses itself; it gave a wrong number without an error (WL-002). R7, R8 and the README state how to use it, and that the whole-plate added mass reads 1 to 2% low in the first four bending modes of a real blade, not within 1% in three (#50, refs #49).
 - R7, R8 and V7 state what thickness does in pitch and in bending, and where the whole-plate added mass applies. They also say how much added mass along the chord is left out. R8 had said that thickness hardly matters (WL-001) (#44, refs #42).
 
 ### Changed

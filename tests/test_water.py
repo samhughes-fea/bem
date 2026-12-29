@@ -140,6 +140,39 @@ def test_an_outline_that_is_no_section_is_refused(outline):
         bem.edgewise_added_mass_per_length(1000.0, 1.0, outline)
 
 
+def _naca(thickness, points):
+    """A symmetric NACA section with a sharp trailing edge, points on each surface."""
+    x = 0.5 * (1.0 + np.cos(np.pi * np.arange(points + 1) / points))
+    y = 5.0 * thickness * (0.2969 * x**0.5 - 0.126 * x - 0.3516 * x**2 + 0.2843 * x**3 - 0.1036 * x**4)
+    return np.column_stack([np.r_[x, x[-2:0:-1]], np.r_[y, -y[-2:0:-1]]])
+
+
+def test_an_outline_that_crosses_itself_is_refused():
+    """Issue 49, WL-002: each of these gave a wrong number, up to 75 % off."""
+    good = _naca(0.24, 50)
+    swapped = good.copy()
+    swapped[[20, 22]] = swapped[[22, 20]]
+    crossed = good.copy()
+    crossed[:, 1] += np.where(np.arange(len(good)) <= 50, -0.01, 0.01) * good[:, 0] ** 8
+    spike = good.copy()
+    spike[60, 1] = 1.1 * good[40, 1]  # one point through the other surface
+    poked = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.55, 1.0], [0.3, -0.01], [0.25, 1.0], [0.0, 1.0]])
+    for outline in (swapped, crossed, good[np.argsort(good[:, 0], kind="stable")], spike, poked):
+        for way in (outline, outline[::-1]):
+            with pytest.raises(ValueError, match="must not cross itself"):
+                bem.edgewise_added_mass_per_length(1000.0, 1.0, way)
+
+
+def test_sound_outlines_are_not_refused():
+    """Very thin sections, a cusp, and a last point that repeats the first but for round-off."""
+    for outline in (_naca(0.001, 50), _naca(0.01, 100), _joukowski(0.02, 0.05, 400)[0]):
+        assert bem.edgewise_added_mass_per_length(1000.0, 1.0, outline) > 0.0
+    outline = _joukowski(0.2, 0.1, 100)[0]
+    closed = np.vstack([outline, outline[:1] + 1e-16])
+    assert bem.edgewise_added_mass_per_length(1.0, 1.0, closed) == pytest.approx(
+        bem.edgewise_added_mass_per_length(1.0, 1.0, outline), rel=1e-9)
+
+
 def test_buoyancy_is_the_pressure_integral_round_the_section():
     """Hydrostatic pressure integrated round an ellipse gives ρ g A upwards and nothing sideways."""
     a, b, depth = 0.8, 0.15, 12.0

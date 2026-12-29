@@ -85,7 +85,8 @@ def _edgewise_coefficient(outline: npt.ArrayLike) -> float:
     p = np.asarray(outline, dtype=np.float64)
     if p.ndim != 2 or p.shape[1] != 2 or not np.all(np.isfinite(p)):
         raise ValueError("outline must be finite points (x, y), one per row, in order round the section")
-    p = p[np.any(p != np.roll(p, 1, axis=0), axis=1)]  # no side of zero length, also where the outline closes
+    if len(p):  # no side of zero length but for round-off, also where the outline closes
+        p = p[np.hypot(*(p - np.roll(p, 1, axis=0)).T) > 1e-9 * np.max(np.ptp(p, axis=0))]
     start, end = p, np.roll(p, -1, axis=0)
     area = 0.5 * np.sum(start[:, 0] * end[:, 1] - end[:, 0] * start[:, 1]) if len(p) > 2 else 0.0
     if abs(area) <= 1e-9 * np.prod(np.ptp(p, axis=0) if len(p) else 0.0) or area == 0.0:
@@ -100,6 +101,13 @@ def _edgewise_coefficient(outline: npt.ArrayLike) -> float:
     # The angle each side subtends at each centre, and the integral of ln r over the side.
     angle = np.arctan2(a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0], np.sum(a * b, axis=-1))
     np.fill_diagonal(angle, np.pi)  # seen from inside
+    # An outline that does not cross itself goes once round the middle of every side, and no two sides have
+    # each other's ends on opposite hands.
+    hand = [np.sign(side[:, None, 0] * d[..., 1] - side[:, None, 1] * d[..., 0])
+            for d in (start - start[:, None], end - start[:, None])]
+    apart = hand[0] * hand[1] < 0.0
+    if np.any(np.abs(np.sum(angle, axis=1) - 2.0 * np.pi) > 1.0) or np.any(apart & apart.T):
+        raise ValueError("outline must not cross itself: give the points in order round the section")
     along = side / length[:, None]
     off = a[..., 0] * along[:, 1] - a[..., 1] * along[:, 0]
     np.fill_diagonal(off, 0.0)
@@ -116,7 +124,9 @@ def edgewise_added_mass_per_length(density_kg_m3: npt.ArrayLike, chord_m: npt.Ar
     direction; an open trailing edge is closed by a straight line. Its unit does not matter,
     because it is scaled to ``chord_m`` by its length along ``x``. One outline serves every
     chord given, so call once per station where the section changes. Take 100 points or more,
-    closer together at the leading and trailing edges.
+    closer together at the leading and trailing edges. An outline that crosses itself is refused.
+    These cannot be seen from the points and give a wrong number: an outline that stops short of the
+    trailing edge, which is stretched to the whole chord, and one with the twist left in.
 
     An ellipse has ``ρ π (τ c/2)²``, ``τ²`` of :func:`plate_added_mass_per_length`; an aerofoil
     can be 15 % either side of that. The flow is that of an endless blade: water that escapes round the
