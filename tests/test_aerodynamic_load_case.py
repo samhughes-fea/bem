@@ -79,6 +79,7 @@ def test_uniform_chord_zero_twist_matches_hand_calculation():
         assert case.inflow_angle_rad[index] == pytest.approx(math.atan2(speed, tangential))
 
 
+# blade-numbers: public-inputs, chord and twist from Bir, Lawson and Li (2011), Table 4; the flow and the polar are written here
 def test_rm1_radius_2_35_m_reaches_the_annular_balance():
     """The station that stopped cases 2.1@U_in and 4.1@U_in.
 
@@ -152,6 +153,7 @@ def test_a_cancelled_relative_wind_is_not_accepted():
     assert error.radius == 10.0
 
 
+# blade-numbers: public-inputs, chord and twist from Bir, Lawson and Li (2011), Table 4; the flow and the polar are written here
 def test_cut_in_at_3_55_m_keeps_the_induction_that_cancelled_the_wind():
     """Cases 2.1@U_in and 4.1@U_in stop here, and the error keeps the cause.
 

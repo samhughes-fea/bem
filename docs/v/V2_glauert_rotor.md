@@ -25,6 +25,8 @@ tabulated by {cite:t}`manwell2009`, table 3.2: 0.570, 0.582 and 0.585 at $\lambd
 
 ## Results
 
+<!-- blade-numbers: public-inputs, Glauert's optimum rotor; the RM1 row gives no number -->
+
 | Check | Result |
 |---|---|
 | $C_P$ at $\lambda = 5$, 7.5, 10 | 0.5704, 0.5808, 0.5852 against 0.570, 0.582, 0.585; all below Betz's 16/27 |

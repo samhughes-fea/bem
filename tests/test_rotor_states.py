@@ -115,6 +115,7 @@ def test_a_stationary_point_that_is_not_a_solution_is_refused() -> None:
     assert np.all(case.axial_induction < 1.0)
 
 
+# blade-numbers: public-inputs, chord and twist from Bir, Lawson and Li (2011), Table 4; the flow and the polar are written here
 def test_ning_solves_a_station_the_iteration_cannot() -> None:
     """The cancelled-wind station of the RM1 cut-in raises by default and is solved by Ning."""
     omega = 11.5 * math.pi / 30.0

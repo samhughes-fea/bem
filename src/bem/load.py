@@ -48,6 +48,7 @@ SectionPolar = Callable[[str, float], tuple[float, float, float]]
 # residual is still just above 1e-12 after 80 steps, and the fixed point is
 # an ordinary annular balance. 400 steps let that contraction finish. A
 # residual that never settles still raises the same non-convergence error.
+# blade-numbers: public-inputs, the RM1 station of tests/test_aerodynamic_load_case.py
 _MAX_ITERATIONS = 400
 _TOLERANCE = 1e-12
 _VANISHED_SPEED = 1e-14
