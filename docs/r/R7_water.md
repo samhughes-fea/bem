@@ -98,6 +98,10 @@ the solved balance ([R1](R1_station_balance.md)).
   wrong altogether at a round root. Give the thickness ratio to get (R7.6).
 - (R7.6) is an ellipse's. A symmetric NACA section of the same thickness carries more, because its thickness lies forward:
   2% more at 24% thick and 8% more at 40%. Its heave mass is 2% and 3% below (R7.1).
+- Motion along the chord carries no added mass here. An ellipse has $\rho\pi\tau^2 b^2$ edgewise, $\tau^2$ of its heave mass:
+  6% at 24% thick, 16% at 40%, and as much as in heave where the section is round. Edgewise frequencies in water are
+  therefore too high, and for a light hollow blade far too high: its own mass is small beside even this
+  ([issue 45](https://github.com/samhughes-fea/bem/issues/45)).
 - (R7.5) marks the start of cavitation on a smooth section in steady flow. It says
   nothing of its extent, erosion or the loss of lift, and it is only as good as the
   suction peak in $C_p$: a thin-aerofoil curve cuts that peak (R6.3).

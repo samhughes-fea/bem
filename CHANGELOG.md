@@ -13,7 +13,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Fixed
 
-- R7, R8 and V7 state what thickness does in pitch and in bending, and where the whole-plate added mass applies. R8 had said that thickness hardly matters (WL-001) (#44, refs #42).
+- R7, R8 and V7 state what thickness does in pitch and in bending, and where the whole-plate added mass applies. They also say how much added mass along the chord is left out. R8 had said that thickness hardly matters (WL-001) (#44, refs #42).
 
 ### Changed
 

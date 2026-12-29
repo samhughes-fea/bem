@@ -168,7 +168,7 @@ and a round root should have none. With it, see the limits of (R7.6).
 
 **Also left out.**
 
-- Motion along the chord still carries no added mass.
+- Motion along the chord still carries no added mass ([R7](R7_water.md), section 6, says how much is missing).
 - The hub, the other blades, a free surface, viscosity and the wake of a blade in a current are left out.
 - A plate that bends across its chord does not move in rigid rows; its chordwise modes are outside (R8.4).
 

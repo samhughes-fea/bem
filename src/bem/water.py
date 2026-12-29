@@ -37,7 +37,8 @@ def _out(value: np.ndarray | np.floating) -> np.ndarray | float:
 def plate_added_mass_per_length(density_kg_m3: npt.ArrayLike, chord_m: npt.ArrayLike) -> np.ndarray | float:
     """Added mass per unit span of a flat plate moving normal to its chord, ``ρ π (c/2)²`` (kg/m).
 
-    It acts at the mid-chord. Motion along the chord carries none.
+    It acts at the mid-chord. Motion along the chord carries none here,
+    though a section of thickness ratio ``τ`` has about ``τ²`` of this value.
 
     >>> round(plate_added_mass_per_length(1000.0, 2.0), 3)
     3141.593
