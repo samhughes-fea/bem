@@ -315,11 +315,11 @@
   },
   "bem.finite_plate_added_mass": {
    "kind": "function",
-   "signature": "(density_kg_m3: 'float', span_m: 'npt.ArrayLike', chord_m: 'npt.ArrayLike', *, rows: 'int' = 48, columns: 'int' = 8) -> 'FinitePlateAddedMass'"
+   "signature": "(density_kg_m3: 'float', span_m: 'npt.ArrayLike', chord_m: 'npt.ArrayLike', *, thickness_ratio: 'npt.ArrayLike | None' = None, rows: 'int' = 48, columns: 'int' = 8) -> 'FinitePlateAddedMass'"
   },
   "bem.plate_added_inertia_per_length": {
    "kind": "function",
-   "signature": "(density_kg_m3: 'npt.ArrayLike', chord_m: 'npt.ArrayLike') -> 'np.ndarray | float'"
+   "signature": "(density_kg_m3: 'npt.ArrayLike', chord_m: 'npt.ArrayLike', thickness_ratio: 'npt.ArrayLike' = 0.0) -> 'np.ndarray | float'"
   },
   "bem.plate_added_mass_per_length": {
    "kind": "function",

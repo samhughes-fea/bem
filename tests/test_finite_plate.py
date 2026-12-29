@@ -93,6 +93,30 @@ def test_the_matrices_are_symmetric_positive_and_converged_on_a_blade_outline():
         assert coarse_factor == pytest.approx(fine_factor, rel=4e-3)
 
 
+def test_thickness_corrects_pitch_and_leaves_heave():
+    """Issue 42, WL-001: a long plate takes the ellipse's coefficient, and a round root adds no pitch inertia."""
+    thin, thick = (bem.finite_plate_added_mass(1.0, [0.0, 400.0], [1.0, 1.0], rows=60, thickness_ratio=t)
+                   for t in (None, [0.4, 0.4]))
+    width = thin.strip_heave_kg[30] / bem.plate_added_mass_per_length(1.0, 1.0)
+    assert thick.pitch_kg_m2[30].sum() == pytest.approx(
+        width * bem.plate_added_inertia_per_length(1.0, 1.0, thickness_ratio=0.4), rel=1e-5)
+    np.testing.assert_array_equal(thick.heave_kg, thin.heave_kg)
+
+    blade = bem.finite_plate_added_mass(1000.0, BLADE_SPAN, BLADE_CHORD, thickness_ratio=[1.0, 1.0, 0.3, 0.2])
+    root = blade.span_m < BLADE_SPAN[1]
+    assert np.count_nonzero(root) > 3 and np.all(blade.pitch_kg_m2[root] == 0.0)
+    np.testing.assert_array_equal(blade.pitch_kg_m2, blade.pitch_kg_m2.T)
+    assert np.linalg.eigvalsh(blade.pitch_kg_m2[~root][:, ~root]).min() > 0.0
+
+
+def test_a_chord_that_jumps_needs_more_rows():
+    """Over a jump in a fifth of a chord, 96 rows settle the third bending shape to 1%."""
+    span, chord = [0.0, 1.0, 1.2, 7.5], [0.6, 0.6, 1.5, 0.6]
+    factors = [plate.heave_factor(_cantilever(3, plate.span_m / 7.5)) for plate in
+               (bem.finite_plate_added_mass(1.0, span, chord, rows=rows) for rows in (96, 192))]
+    assert factors[0] == pytest.approx(factors[1], rel=0.01)
+
+
 def test_each_mode_has_its_own_factor():
     """Higher bending modes move less water; no single coefficient per station serves them all."""
     plate = bem.finite_plate_added_mass(1000.0, BLADE_SPAN, BLADE_CHORD)
@@ -148,6 +172,9 @@ def test_measured_drop_in_frequency_from_air_to_water(aspect, tolerance):
     ({"chord_m": [1.0, 1.0]}, "chord_m must hold"),
     ({"chord_m": [1.0, 0.0, 1.0]}, "chord_m must be > 0"),
     ({"chord_m": [0.0, 0.0, 0.0]}, "chord_m must be > 0"),
+    ({"thickness_ratio": [0.2, 0.2]}, "thickness_ratio"),
+    ({"thickness_ratio": [1.1, 0.2, 0.2]}, "thickness_ratio"),
+    ({"thickness_ratio": [np.nan, 0.2, 0.2]}, "thickness_ratio"),
     ({"rows": 1}, "rows must be"),
     ({"columns": 2}, "columns at least 3"),
 ])

@@ -59,6 +59,7 @@ here in the same change.
 | $g$, $h$ | Gravity and depth below the free surface | m/s², m | (R7.4) |
 | $p_s$, $p_v$ | Pressure at the free surface and vapour pressure | Pa | (R7.4) |
 | $w$, $\mu$ (in R8) | Normal velocity of the plate; its potential jump. In R1 $\mu$ is the viscosity | m/s, m²/s | [R8](R8_finite_plate.md) |
+| $\tau$ | Thickness of the section over its chord | – | (R7.6) |
 | $\mathbf M$, $J$ | Added mass matrix over rows along the span; added mass of a shape over that of strip theory | kg, – | (R8.4), (R8.6) |
 | $\sigma$ (in R7) | Cavitation number; in R1 and R2 it is the solidity | – | (R7.4) |
 

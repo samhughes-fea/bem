@@ -34,6 +34,39 @@ def test_plate_coefficients_match_the_surface_potential(chord):
     assert abs(coupling) < 1e-12 * chord**3  # heave and pitch do not couple about mid-chord
 
 
+def _section_pitch_inertia(thickness, panels=200):
+    """Added pitch inertia (unit density and chord) of an ellipse turning in still fluid, by source panels."""
+    t = 2.0 * np.pi * np.arange(panels + 1) / panels
+    x, y = 0.5 * np.cos(t), 0.5 * thickness * np.sin(t)
+    dx, dy = np.diff(x), np.diff(y)
+    length = np.hypot(dx, dy)
+    tx, ty, nx, ny = dx / length, dy / length, dy / length, -dx / length
+    xm, ym = 0.5 * (x[1:] + x[:-1]), 0.5 * (y[1:] + y[:-1])
+    ax, ay = xm[:, None] - x[:-1], ym[:, None] - y[:-1]
+    along, off = ax * tx + ay * ty, ax * nx + ay * ny
+    np.fill_diagonal(off, 0.0)
+    turn = np.arctan2(off, along - length) - np.arctan2(off, along)
+    np.fill_diagonal(turn, np.pi)
+    turn = (turn + np.pi) % (2.0 * np.pi) - np.pi
+    np.fill_diagonal(turn, np.pi)  # on the panel's outer face
+    near, far = along**2 + off**2, (along - length) ** 2 + off**2
+    slide = 0.5 * np.log(near / far)
+    velocity = (slide * (tx * nx[:, None] + ty * ny[:, None]) + turn * (nx * nx[:, None] + ny * ny[:, None]))
+    potential = 0.5 * (along * np.log(near) - (along - length) * np.log(far)) - length + off * turn
+    normal = xm * ny - ym * nx
+    source = np.linalg.solve(velocity, normal)
+    return -float(np.sum(normal * length * (potential @ source)))
+
+
+@pytest.mark.parametrize("ratio", [0.12, 0.24, 0.4, 0.7, 1.0])
+def test_pitch_inertia_of_a_thick_section_is_the_ellipse_s(ratio):
+    """Issue 42, WL-001: the flat plate's inertia times (1 - t^2)^2, against flow round the section."""
+    plate = bem.plate_added_inertia_per_length(1.0, 1.0)
+    corrected = bem.plate_added_inertia_per_length(1.0, 1.0, thickness_ratio=ratio)
+    assert corrected == pytest.approx(_section_pitch_inertia(ratio), abs=0.01 * plate)
+    assert bem.plate_added_inertia_per_length(1.0, 1.0, 0.0) == plate
+
+
 def test_buoyancy_is_the_pressure_integral_round_the_section():
     """Hydrostatic pressure integrated round an ellipse gives ρ g A upwards and nothing sideways."""
     a, b, depth = 0.8, 0.15, 12.0
@@ -67,6 +100,8 @@ def test_arrays_broadcast_and_scalars_return_floats():
 @pytest.mark.parametrize("call", [
     lambda: bem.plate_added_mass_per_length(-1.0, 1.0),
     lambda: bem.plate_added_inertia_per_length(1000.0, -1.0),
+    lambda: bem.plate_added_inertia_per_length(1000.0, 1.0, thickness_ratio=1.2),
+    lambda: bem.plate_added_inertia_per_length(1000.0, 1.0, thickness_ratio=-0.1),
     lambda: bem.buoyancy_per_length(1000.0, np.nan, 9.81),
     lambda: bem.cavitation_margin(-1.0, 0.0, 5.0, **SITE),
     lambda: bem.cavitation_margin(-1.0, 5.0, -1.0, **SITE),
