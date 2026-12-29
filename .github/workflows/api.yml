@@ -22,9 +22,9 @@ jobs:
   api:
     # A label the check does not read starts no new run.
     if: ${{ !endsWith(github.event.action, 'labeled') || endsWith(github.event.label.name, 'breaking') }}
-    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-api.yml@ea8dd1ceb95fa1d3056b4dedb3232c10e90da079 # pinned by the sync
+    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-api.yml@b823667b778d742f70b7d4df4bf680e1006a6ffb # pinned by the sync
     with:
-      guidelines-ref: "ea8dd1ceb95fa1d3056b4dedb3232c10e90da079"
+      guidelines-ref: "b823667b778d742f70b7d4df4bf680e1006a6ffb"
       package: "bem"
       doors: '["bem"]'
       siblings: '{"plybook": ["plybook"], "rotor_dynamics": ["rotor_dynamics"]}'
