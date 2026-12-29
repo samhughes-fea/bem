@@ -55,8 +55,8 @@ agents alike. [SCOPE.md](SCOPE.md) says what belongs here;
 
 These are this repository's own rules, numbered on from the shared ones above.
 
-16. **Fluid loads only.** bem takes chord, twist, aerofoil and displaced area as
-    spanwise tables and returns loads and added mass per unit span, and the added mass
+16. **Fluid loads only.** bem takes chord, twist, aerofoil, section outline and displaced area
+    as spanwise tables and returns loads and added mass per unit span, and the added mass
     between rows along the span. It builds no section geometry, mesh or structural model,
     and assembles no rotor.
 17. **No sibling imports.** `src/` imports NumPy and the standard library alone;

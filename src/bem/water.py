@@ -5,8 +5,9 @@ chord and displaced area from the geometry, density, depth and vapour pressure
 from the site. Nothing here is a default value for a site, and nothing is placed
 on a mesh or a beam: the structural models assemble the coefficients.
 
-The added mass is the potential-flow flat plate of :doc:`R7 </r/R7_water>`, not
-a measured coefficient. Every function takes scalars or arrays that broadcast
+The added mass is the potential flow of :doc:`R7 </r/R7_water>`, not a measured
+coefficient: a flat plate's, with a factor for thickness in pitch, and round the
+section's own outline along the chord. Every function takes scalars or arrays that broadcast
 together and returns an array, or a float when every argument is a scalar.
 """
 
@@ -20,6 +21,7 @@ import numpy.typing as npt
 __all__ = [
     "buoyancy_per_length",
     "cavitation_margin",
+    "edgewise_added_mass_per_length",
     "plate_added_inertia_per_length",
     "plate_added_mass_per_length",
 ]
@@ -39,8 +41,7 @@ def _out(value: np.ndarray | np.floating) -> np.ndarray | float:
 def plate_added_mass_per_length(density_kg_m3: npt.ArrayLike, chord_m: npt.ArrayLike) -> np.ndarray | float:
     """Added mass per unit span of a flat plate moving normal to its chord, ``ρ π (c/2)²`` (kg/m).
 
-    It acts at the mid-chord. Motion along the chord carries none here,
-    though a section of thickness ratio ``τ`` has about ``τ²`` of this value.
+    It acts at the mid-chord. For motion along the chord see :func:`edgewise_added_mass_per_length`.
 
     >>> round(plate_added_mass_per_length(1000.0, 2.0), 3)
     3141.593
@@ -77,6 +78,58 @@ def plate_added_inertia_per_length(density_kg_m3: npt.ArrayLike, chord_m: npt.Ar
     if np.any(tau > 1.0):
         raise ValueError(f"thickness_ratio must be finite and from 0 to 1, got {thickness_ratio!r}")
     return _out(rho * np.pi * (c / 2.0) ** 4 / 8.0 * (1.0 - tau**2) ** 2)
+
+
+def _edgewise_coefficient(outline: npt.ArrayLike) -> float:
+    """Added mass along x of a closed section over density and the square of its length along x, (R7.8)."""
+    p = np.asarray(outline, dtype=np.float64)
+    if p.ndim != 2 or p.shape[1] != 2 or not np.all(np.isfinite(p)):
+        raise ValueError("outline must be finite points (x, y), one per row, in order round the section")
+    p = p[np.any(p != np.roll(p, 1, axis=0), axis=1)]  # no side of zero length, also where the outline closes
+    start, end = p, np.roll(p, -1, axis=0)
+    area = 0.5 * np.sum(start[:, 0] * end[:, 1] - end[:, 0] * start[:, 1]) if len(p) > 2 else 0.0
+    if abs(area) <= 1e-9 * np.prod(np.ptp(p, axis=0) if len(p) else 0.0) or area == 0.0:
+        raise ValueError("outline must enclose an area")
+    if area < 0.0:  # clockwise
+        start, end = end, start
+    side = end - start
+    length = np.hypot(*side.T)
+    centre = 0.5 * (start + end)
+    a, b = start - centre[:, None], end - centre[:, None]
+    ra, rb = np.hypot(a[..., 0], a[..., 1]), np.hypot(b[..., 0], b[..., 1])
+    # The angle each side subtends at each centre, and the integral of ln r over the side.
+    angle = np.arctan2(a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0], np.sum(a * b, axis=-1))
+    np.fill_diagonal(angle, np.pi)  # seen from inside
+    along = side / length[:, None]
+    off = a[..., 0] * along[:, 1] - a[..., 1] * along[:, 0]
+    np.fill_diagonal(off, 0.0)
+    log = np.sum(b * along, axis=-1) * np.log(rb) - np.sum(a * along, axis=-1) * np.log(ra) - length + off * angle
+    potential = np.linalg.solve(angle, log @ along[:, 1])
+    return float(-potential @ side[:, 1] / np.ptp(p[:, 0]) ** 2)
+
+
+def edgewise_added_mass_per_length(density_kg_m3: npt.ArrayLike, chord_m: npt.ArrayLike,
+                                   outline: npt.ArrayLike) -> np.ndarray | float:
+    """Added mass per unit span of a section moving along its chord (kg/m), from the section's own shape.
+
+    ``outline`` holds the points ``(x, y)`` round the section, ``x`` along the chord, in either
+    direction; an open trailing edge is closed by a straight line. Its unit does not matter,
+    because it is scaled to ``chord_m`` by its length along ``x``. One outline serves every
+    chord given, so call once per station where the section changes. Take 100 points or more,
+    closer together at the leading and trailing edges.
+
+    An ellipse has ``ρ π (τ c/2)²``, ``τ²`` of :func:`plate_added_mass_per_length`; an aerofoil
+    can be 15 % either side of that. The flow is that of an endless blade: water that escapes round the
+    tip is left out (R7, section 6).
+
+    >>> turn = np.linspace(0.0, 2.0 * np.pi, 201)
+    >>> ellipse = np.column_stack([np.cos(turn), 0.24 * np.sin(turn)])
+    >>> round(edgewise_added_mass_per_length(1000.0, 2.0, ellipse), 1)
+    181.0
+    """
+    rho = _finite("density_kg_m3", density_kg_m3)
+    c = _finite("chord_m", chord_m)
+    return _out(rho * c**2 * _edgewise_coefficient(outline))
 
 
 def buoyancy_per_length(density_kg_m3: npt.ArrayLike, displaced_area_m2: npt.ArrayLike,
