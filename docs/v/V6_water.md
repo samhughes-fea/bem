@@ -38,6 +38,7 @@ The strip coefficients are compared with measured plates in [V7](V7_finite_plate
 | Thick sections in pitch | 1% of the plate's inertia (`test_pitch_inertia_of_a_thick_section_is_the_ellipse_s`) |
 | Buoyancy | $10^{-10}$ relative (`test_buoyancy_is_the_pressure_integral_round_the_section`) |
 | Cavitation margin | $10^{-12}$ (`test_cavitation_margin_is_zero_when_the_lowest_pressure_is_the_vapour_pressure`) |
+| Thickness left out in pitch | warns, and returns the flat plate exactly (`test_pitch_inertia_without_a_thickness_warns_and_stays_the_flat_plate_s`) |
 | Shapes and refused inputs | exact (`test_arrays_broadcast_and_scalars_return_floats`, `test_inputs_out_of_range_are_refused`) |
 
 All in `tests/test_water.py`.

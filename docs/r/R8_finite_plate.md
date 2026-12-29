@@ -88,7 +88,7 @@ the stations and $\mathbf D = \operatorname{diag}(1-\tau^2)$ at the rows, $\math
 \end{equation*}
 
 It is symmetric, exact for a long blade of one section, and zero over a round root. The correction is
-two-dimensional: how thickness changes the flow along the span in pitch is left out. Without $\tau$ the plate stays thin.
+two-dimensional: how thickness changes the flow along the span in pitch is left out. The caller must give $\tau$; 0 is a flat plate.
 
 (R8.1) is self-adjoint; the panels keep that only to their own error, so the symmetric
 part is returned.
@@ -163,8 +163,8 @@ and 21% thick at the tip (an assumed thickness, no twist), against a boundary el
 
 Those two rows come from the independent check in [issue 42](https://github.com/samhughes-fea/bem/issues/42).
 
-**Thickness in pitch.** Without $\tau$ the inertia is too heavy by 3% at $\tau = 0.12$, 13% at 0.24, 42% at 0.4 and 284% at 0.7,
-and a round root should have none. With it, see the limits of (R7.6).
+**Thickness in pitch.** With $\tau$ given as 0 the inertia of a thick section is too heavy by 3% at $\tau = 0.12$, 13% at 0.24, 42% at 0.4 and 284% at 0.7,
+and a round root should have none. With the section's own $\tau$, see the limits of (R7.6).
 
 **Also left out.**
 

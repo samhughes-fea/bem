@@ -73,7 +73,7 @@ def _normal_velocity(points: FloatArray, corners: list[FloatArray]) -> FloatArra
 
 
 def finite_plate_added_mass(density_kg_m3: float, span_m: npt.ArrayLike, chord_m: npt.ArrayLike, *,
-                            thickness_ratio: npt.ArrayLike | None = None, rows: int = 48,
+                            thickness_ratio: npt.ArrayLike, rows: int = 48,
                             columns: int = 8) -> FinitePlateAddedMass:
     """Added mass of a flat plate of varying chord, with three-dimensional flow.
 
@@ -81,12 +81,12 @@ def finite_plate_added_mass(density_kg_m3: float, span_m: npt.ArrayLike, chord_m
     between stations, on a straight mid-chord line; it may be zero at either end only.
     Both ends are free edges that water flows round. ``rows`` and ``columns`` are the
     panels along the span and across the chord; take 96 rows where the chord jumps.
-    ``thickness_ratio``, the thickness over the chord at the same stations, from 0 to 1,
-    corrects ``pitch_kg_m2``. Without it the pitch inertia is a thin plate's, 13 % too heavy for
+    ``thickness_ratio``, the thickness over the chord from 0 to 1, is one value or one per
+    station. It corrects ``pitch_kg_m2``: with 0 the pitch inertia is a flat plate's, 13 % too heavy for
     sections 24 % thick and wholly wrong at a round root. It leaves ``heave_kg`` as it
     is. Twist, sweep and what thickness does in bending are left out (R8, section 6).
 
-    >>> plate = finite_plate_added_mass(1000.0, [0.0, 10.0], [1.0, 1.0])
+    >>> plate = finite_plate_added_mass(1000.0, [0.0, 10.0], [1.0, 1.0], thickness_ratio=0.0)
     >>> tip_bends = (plate.span_m / 10.0) ** 2
     >>> round(plate.heave_factor(tip_bends), 2)
     0.88
@@ -101,9 +101,11 @@ def finite_plate_added_mass(density_kg_m3: float, span_m: npt.ArrayLike, chord_m
         raise ValueError("chord_m must hold one finite chord per station of span_m")
     if np.any(chord < 0.0) or np.any(chord[1:-1] == 0.0) or not np.any(chord):
         raise ValueError("chord_m must be > 0, except that it may be zero at one end or both")
-    thickness = np.zeros_like(span) if thickness_ratio is None else np.asarray(thickness_ratio, dtype=np.float64)
+    thickness = np.asarray(thickness_ratio, dtype=np.float64)
+    if thickness.ndim == 0:
+        thickness = np.full_like(span, thickness)
     if thickness.shape != span.shape or not np.all((thickness >= 0.0) & (thickness <= 1.0)):
-        raise ValueError("thickness_ratio must hold one value from 0 to 1 per station of span_m")
+        raise ValueError("thickness_ratio must be one value from 0 to 1, or one per station of span_m")
     if rows < 2 or columns < 3:
         raise ValueError(f"rows must be at least 2 and columns at least 3, got {rows} and {columns}")
 

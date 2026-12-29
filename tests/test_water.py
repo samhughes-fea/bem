@@ -30,7 +30,7 @@ def _plate_potential_energy(chord, order):
 def test_plate_coefficients_match_the_surface_potential(chord):
     mass, inertia, coupling = _plate_potential_energy(chord, 40)
     assert bem.plate_added_mass_per_length(1025.0, chord) == pytest.approx(1025.0 * mass, rel=1e-12)
-    assert bem.plate_added_inertia_per_length(1025.0, chord) == pytest.approx(1025.0 * inertia, rel=1e-12)
+    assert bem.plate_added_inertia_per_length(1025.0, chord, 0.0) == pytest.approx(1025.0 * inertia, rel=1e-12)
     assert abs(coupling) < 1e-12 * chord**3  # heave and pitch do not couple about mid-chord
 
 
@@ -61,10 +61,15 @@ def _section_pitch_inertia(thickness, panels=200):
 @pytest.mark.parametrize("ratio", [0.12, 0.24, 0.4, 0.7, 1.0])
 def test_pitch_inertia_of_a_thick_section_is_the_ellipse_s(ratio):
     """Issue 42, WL-001: the flat plate's inertia times (1 - t^2)^2, against flow round the section."""
-    plate = bem.plate_added_inertia_per_length(1.0, 1.0)
+    plate = bem.plate_added_inertia_per_length(1.0, 1.0, thickness_ratio=0.0)
     corrected = bem.plate_added_inertia_per_length(1.0, 1.0, thickness_ratio=ratio)
     assert corrected == pytest.approx(_section_pitch_inertia(ratio), abs=0.01 * plate)
-    assert bem.plate_added_inertia_per_length(1.0, 1.0, 0.0) == plate
+
+
+def test_pitch_inertia_without_a_thickness_warns_and_stays_the_flat_plate_s():
+    with pytest.warns(DeprecationWarning, match="required from 0.5.0"):
+        left_out = bem.plate_added_inertia_per_length(1000.0, 2.0)
+    assert left_out == bem.plate_added_inertia_per_length(1000.0, 2.0, thickness_ratio=0.0)
 
 
 def test_buoyancy_is_the_pressure_integral_round_the_section():
@@ -99,7 +104,7 @@ def test_arrays_broadcast_and_scalars_return_floats():
 
 @pytest.mark.parametrize("call", [
     lambda: bem.plate_added_mass_per_length(-1.0, 1.0),
-    lambda: bem.plate_added_inertia_per_length(1000.0, -1.0),
+    lambda: bem.plate_added_inertia_per_length(1000.0, -1.0, thickness_ratio=0.0),
     lambda: bem.plate_added_inertia_per_length(1000.0, 1.0, thickness_ratio=1.2),
     lambda: bem.plate_added_inertia_per_length(1000.0, 1.0, thickness_ratio=-0.1),
     lambda: bem.buoyancy_per_length(1000.0, np.nan, 9.81),

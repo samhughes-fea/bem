@@ -12,6 +12,8 @@ together and returns an array, or a float when every argument is a scalar.
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import numpy.typing as npt
 
@@ -49,22 +51,28 @@ def plate_added_mass_per_length(density_kg_m3: npt.ArrayLike, chord_m: npt.Array
 
 
 def plate_added_inertia_per_length(density_kg_m3: npt.ArrayLike, chord_m: npt.ArrayLike,
-                                   thickness_ratio: npt.ArrayLike = 0.0) -> np.ndarray | float:
+                                   thickness_ratio: npt.ArrayLike | None = None) -> np.ndarray | float:
     """Added pitch inertia per unit span about the mid-chord, ``ρ π (c/2)⁴ (1 − τ²)² / 8`` (kg·m²/m).
 
     ``thickness_ratio`` is the section's thickness over its chord, ``τ``, from 0 to 1.
-    The default, 0, is a flat plate, which is 13 % too heavy for a section 24 % thick and
-    42 % too heavy at 40 %. The factor is exact for an ellipse: a round section, ``τ = 1``,
+    Pass 0 for a flat plate, which is 13 % too heavy for a section 24 % thick and 42 % too
+    heavy at 40 %. Leaving it out still gives the flat plate, with a ``DeprecationWarning``:
+    it is required from 0.5.0. The factor is exact for an ellipse: a round section, ``τ = 1``,
     turns without moving water. About the mid-chord the inertia does not couple with
     :func:`plate_added_mass_per_length`, which needs no such factor.
 
-    >>> round(plate_added_inertia_per_length(1000.0, 2.0), 3)
+    >>> round(plate_added_inertia_per_length(1000.0, 2.0, thickness_ratio=0.0), 3)
     392.699
     >>> round(plate_added_inertia_per_length(1000.0, 2.0, thickness_ratio=0.24), 3)
     348.763
     """
     rho = _finite("density_kg_m3", density_kg_m3)
     c = _finite("chord_m", chord_m)
+    if thickness_ratio is None:
+        warnings.warn("plate_added_inertia_per_length without thickness_ratio is deprecated: it takes the section "
+                      "as a flat plate, too heavy for a thick one; it is required from 0.5.0 (0 for a flat plate)",
+                      DeprecationWarning, stacklevel=2)
+        thickness_ratio = 0.0
     tau = _finite("thickness_ratio", thickness_ratio)
     if np.any(tau > 1.0):
         raise ValueError(f"thickness_ratio must be finite and from 0 to 1, got {thickness_ratio!r}")
