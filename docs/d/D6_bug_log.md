@@ -66,8 +66,8 @@ induction and the radius. The station is neither returned as a load nor dropped.
 
 ### WL-001
 
-**Status:** Fixed in #44 as an option (2026-12-29). The default of the released function still is the thin plate;
-changing it is the owner's decision.
+**Status:** Fixed in #44 as an option (2026-12-29). The owner then decided that the thickness is required (issue 46):
+at once in `finite_plate_added_mass`, and from 0.5.0 in the released `plate_added_inertia_per_length`, which warns until then.
 
 **Symptom.** `plate_added_inertia_per_length` (since 0.3.0) and `pitch_kg_m2` of `finite_plate_added_mass`
 (unreleased) are too heavy for thick sections: 13% at 24% thickness, 42% at 40%, and a round root should

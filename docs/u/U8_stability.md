@@ -27,6 +27,8 @@ and [versioning](https://github.com/samhughes-fea/repository-guidelines/blob/mai
 | `OuterShape.z_m`, `AerodynamicLoadCase.z_m` | `r_m`, the distance from the rotor axis | not set yet: at least one release after the first |
 | `AerodynamicLoadCase.force_x_n_per_m` | `force_Y_n_per_m`: the old x is B's Y, edgewise toward the trailing edge | not set yet: at least one release after the first |
 | `AerodynamicLoadCase.force_y_n_per_m` | `force_X_n_per_m`: the old y is B's X, flapwise toward the suction side | not set yet: at least one release after the first |
+| `plate_added_inertia_per_length` without `thickness_ratio` | `thickness_ratio=`, the section's thickness over its chord; 0 for a flat plate | 0.5.0 |
 
 The old names are read-only aliases from the move to the blade frame B (#9); reading
-one warns. A row stays until the release in "Removed in" removes the name.
+one warns. `plate_added_inertia_per_length` without a thickness
+warns and returns the flat plate's value (#46). A row stays until the release in "Removed in" removes the name.

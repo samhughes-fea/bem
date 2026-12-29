@@ -75,7 +75,7 @@ XFOIL is optional. `XfoilAnalysis` runs alpha sweeps and Cp distributions on uni
 These functions give what a blade in water carries. The first four work station by station: they take numbers or arrays, and the caller supplies the chord, displaced area, density, depth and pressures.
 
 * `plate_added_mass_per_length(ρ, c)` is `ρ π (c/2)²`, the added mass of a flat plate moving normal to its chord. It acts at the mid-chord.
-* `plate_added_inertia_per_length(ρ, c)` is `ρ π (c/2)⁴ / 8`, its added pitch inertia about the mid-chord. That is a thin plate's, and too heavy for a thick section: 13% at 24% thickness, 42% at 40%. Pass `thickness_ratio` to correct it.
+* `plate_added_inertia_per_length(ρ, c, τ)` is `ρ π (c/2)⁴ (1 − τ²)² / 8`, the added pitch inertia about the mid-chord of a section with thickness ratio `τ`. Pass 0 for a flat plate, which is too heavy for a thick section: 13% at 24% thickness, 42% at 40%. Leaving `τ` out still gives the flat plate, with a warning; it is required from 0.5.0.
 * `buoyancy_per_length(ρ, A, g)` is `ρ A g`, against gravity, through the centroid of the displaced area.
 * `cavitation_margin(cp_min, relative_speed, depth, ...)` is the cavitation number plus the lowest pressure coefficient. A negative margin means cavitation.
 
@@ -99,7 +99,8 @@ The added mass is potential flow round a plate, not a measured coefficient. Putt
 ```python
 from bem import finite_plate_added_mass
 
-plate = finite_plate_added_mass(1025.0, span_m=[0.0, 2.0, 10.0], chord_m=[1.6, 1.6, 0.7])
+plate = finite_plate_added_mass(1025.0, span_m=[0.0, 2.0, 10.0], chord_m=[1.6, 1.6, 0.7],
+                                thickness_ratio=[0.4, 0.4, 0.18])
 shape = (plate.span_m / 10.0) ** 2      # normal displacement of the mid-chord where the plate asks for it
 force = plate.heave_kg @ shape          # inertia force on each row for that acceleration, N
 factor = plate.heave_factor(shape)      # added mass in this shape over strip theory's
@@ -107,7 +108,7 @@ factor = plate.heave_factor(shape)      # added mass in this shape over strip th
 
 * `heave_kg` and `pitch_kg_m2` are symmetric matrices between the rows at `span_m`. One pair serves every mode. A structural model with shape functions `N` at `span_m` adds `N.T @ heave_kg @ N` to its mass matrix.
 * `heave_factor` is for a model that takes only a mass per unit length. Scale `plate_added_mass_per_length` by it and solve once per bending mode, because each mode has its own factor.
-* `pitch_kg_m2` is a thin plate's unless you pass `thickness_ratio` at the stations. Do so for any real blade.
+* `thickness_ratio`, one value or one per station, is required. It corrects `pitch_kg_m2` and leaves `heave_kg` as it is. Pass 0 for a flat plate.
 * Use it on smooth outlines at least five chords long. On a thick blade the bending frequencies come out up to 1% low in the first three modes and 3% in the sixth. Twist and sweep hardly matter. R8 in the [manual](https://samhughes-fea.github.io/bem/) has the limits, and V7 holds the comparison with measurements.
 
 ## Public API

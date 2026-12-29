@@ -84,7 +84,7 @@ the solved balance ([R1](R1_station_balance.md)).
 ## 5. Implementation
 
 {py:func}`~bem.plate_added_mass_per_length` (R7.1),
-{py:func}`~bem.plate_added_inertia_per_length` (R7.2) and, given a thickness ratio, (R7.6),
+{py:func}`~bem.plate_added_inertia_per_length` (R7.6), which is (R7.2) at $\tau = 0$,
 {py:func}`~bem.buoyancy_per_length` (R7.3) and
 {py:func}`~bem.cavitation_margin` (R7.4)–(R7.5).
 
@@ -94,8 +94,8 @@ the solved balance ([R1](R1_station_balance.md)).
   the free surface and neighbouring blades. They are not fitted to a test. In bending they
   count too much water, more so in higher modes; [R8](R8_finite_plate.md) has the flow along
   the span and round the tips.
-- The default is the thin plate, (R7.2). It is too heavy in pitch by 3% on a section 12% thick, 13% at 24% and 42% at 40%, and
-  wrong altogether at a round root. Give the thickness ratio to get (R7.6).
+- Thickness left out, or given as 0, means the thin plate, (R7.2). It is too heavy in pitch by 3% on a section 12% thick, 13% at 24% and 42% at 40%, and
+  wrong altogether at a round root. Leaving it out warns, and is refused from 0.5.0 ([U8](../u/U8_stability.md)).
 - (R7.6) is an ellipse's. A symmetric NACA section of the same thickness carries more, because its thickness lies forward:
   2% more at 24% thick and 8% more at 40%. Its heave mass is 2% and 3% below (R7.1).
 - Motion along the chord carries no added mass here. An ellipse has $\rho\pi\tau^2 b^2$ edgewise, $\tau^2$ of its heave mass:
