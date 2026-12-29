@@ -168,7 +168,7 @@ and a round root should have none. With the section's own $\tau$, see the limits
 
 **Also left out.**
 
-- Motion along the chord still carries no added mass ([R7](R7_water.md), section 6, says how much is missing).
+- Motion along the chord moves no water here. Add {py:func}`~bem.edgewise_added_mass_per_length` for it ([R7](R7_water.md), (R7.8)).
 - The hub, the other blades, a free surface, viscosity and the wake of a blade in a current are left out.
 - A plate that bends across its chord does not move in rigid rows; its chordwise modes are outside (R8.4).
 

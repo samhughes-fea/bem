@@ -44,7 +44,7 @@ layers are `finite_plate`, `losses`, `polars`, `stage_log`, `water` (0) < `ning`
 | `finite_plate` | Added mass of the blade's outline as one plate of finite span, by vortex rings. | — |
 | `losses` | Prandtl tip and hub loss, Buhl's high-induction correction. | — |
 | `stage_log` | Wall-clock stage reports on one shared logger. | — |
-| `water` | Added mass, buoyancy and the cavitation margin per station, closed forms on the caller's numbers. | — |
+| `water` | Added mass, buoyancy and the cavitation margin per station: closed forms on the caller's numbers, and panels round the caller's outline for the edgewise added mass. | — |
 | `ning` | Ning's guaranteed-convergence residual for one station. | `losses` |
 | `polars` | `Polar`, Viterna extrapolation, spanwise interpolation, the thin-aerofoil polar. | — (names `load.SectionPolar` for type checking only) |
 | `xfoil` | The XFOIL driver: scripts, runs, parsing, caching. | `polars` |

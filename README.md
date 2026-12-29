@@ -72,10 +72,11 @@ XFOIL is optional. `XfoilAnalysis` runs alpha sweeps and Cp distributions on uni
 
 ## Water loads
 
-These functions give what a blade in water carries. The first four work station by station: they take numbers or arrays, and the caller supplies the chord, displaced area, density, depth and pressures.
+These functions give what a blade in water carries. All but the last work station by station: they take numbers or arrays, and the caller supplies the chord, displaced area, density, depth and pressures.
 
 * `plate_added_mass_per_length(ρ, c)` is `ρ π (c/2)²`, the added mass of a flat plate moving normal to its chord. It acts at the mid-chord.
 * `plate_added_inertia_per_length(ρ, c, τ)` is `ρ π (c/2)⁴ (1 − τ²)² / 8`, the added pitch inertia about the mid-chord of a section with thickness ratio `τ`. Pass 0 for a flat plate, which is too heavy for a thick section: 13% at 24% thickness, 42% at 40%. Leaving `τ` out still gives the flat plate, with a warning; it is required from 0.5.0.
+* `edgewise_added_mass_per_length(ρ, c, outline)` is the added mass of the section moving along its chord, from the points `(x, y)` round its real shape. On a light hollow blade it lowers the edgewise frequencies a lot. Call it once per station where the section changes.
 * `buoyancy_per_length(ρ, A, g)` is `ρ A g`, against gravity, through the centroid of the displaced area.
 * `cavitation_margin(cp_min, relative_speed, depth, ...)` is the cavitation number plus the lowest pressure coefficient. A negative margin means cavitation.
 
@@ -92,7 +93,17 @@ margin = cavitation_margin(
 )
 ```
 
-The added mass is potential flow round a plate, not a measured coefficient. Putting these numbers on beam or shell elements belongs to the structural models.
+For the edgewise added mass, give the outline in any unit, with `x` along the chord. Take 100 points or more, closer together at both edges:
+
+```python
+from bem import edgewise_added_mass_per_length
+
+turn = np.linspace(0.0, 2.0 * np.pi, 201)
+outline = np.column_stack([np.cos(turn), 0.24 * np.sin(turn)])  # an ellipse 24% thick; use the section's own points
+edgewise = edgewise_added_mass_per_length(1025.0, 1.1, outline)  # kg/m
+```
+
+The added mass is potential flow, not a measured coefficient. Putting these numbers on beam or shell elements belongs to the structural models.
 
 `plate_added_mass_per_length` treats each strip as part of an endless plate. That counts too much water in bending: a steel plate five chords long comes out 8% low in its first bending frequency and 12% low in its third. `finite_plate_added_mass` is the option that lets the water flow along the span and round the tips:
 

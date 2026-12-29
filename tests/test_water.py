@@ -72,6 +72,74 @@ def test_pitch_inertia_without_a_thickness_warns_and_stays_the_flat_plate_s():
     assert left_out == bem.plate_added_inertia_per_length(1000.0, 2.0, thickness_ratio=0.0)
 
 
+def _ellipse(ratio, points):
+    t = 2.0 * np.pi * np.arange(points) / points
+    return np.column_stack([np.cos(t), ratio * np.sin(t)])
+
+
+def _joukowski(back, up, points):
+    """A Joukowski aerofoil and its added mass along x (unit density), exact from the map z = s + 1/s.
+
+    With the circle's radius R and centre c, z = (s - c) + c + 1/(s - c) + ... far away, and the
+    added mass is 2 pi (R^2 - 1) - A, where A is the section's area.
+    """
+    centre = -back + 1j * up
+    radius = abs(1.0 - centre)
+
+    def outline(n):
+        s = centre + radius * np.exp(1j * (2.0 * np.pi * np.arange(n) / n + np.angle(1.0 - centre)))
+        return s, s + 1.0 / s
+
+    s, z = outline(2000)  # a smooth periodic integrand: the sum is exact to round-off
+    area = np.sum(np.imag(np.conj(z) * (1.0 - 1.0 / s**2) * 1j * (s - centre))) * np.pi / 2000
+    z = outline(points)[1]
+    return np.column_stack([z.real, z.imag]), 2.0 * np.pi * (radius**2 - 1.0) - area
+
+
+@pytest.mark.parametrize("ratio", [0.06, 0.24, 0.7, 1.0])
+def test_edgewise_added_mass_of_an_ellipse_is_exact(ratio):
+    mass = bem.edgewise_added_mass_per_length(1025.0, 1.6, _ellipse(ratio, 100))
+    assert mass == pytest.approx(ratio**2 * bem.plate_added_mass_per_length(1025.0, 1.6), rel=1e-3)
+
+
+@pytest.mark.parametrize("back, up", [(0.1, 0.0), (0.2, 0.0), (0.2, 0.1), (0.1, 0.1)])
+def test_edgewise_added_mass_of_an_aerofoil_is_exact(back, up):
+    """Sharp trailing edges, 12 to 22 % thick, symmetric and cambered; the error falls with more points."""
+    errors = []
+    for points in (100, 200):
+        outline, exact = _joukowski(back, up, points)
+        errors.append(abs(bem.edgewise_added_mass_per_length(1.0, np.ptp(outline[:, 0]), outline) / exact - 1.0))
+    assert errors[0] < 3e-3 and errors[1] < 0.5 * errors[0]
+
+
+def test_edgewise_added_mass_of_a_square_is_exact():
+    """1.1885 of the side squared, 4.754 for a half side of 1 (Newman 1977): corners and flat ends."""
+    s = 0.5 * np.cos(np.pi * np.arange(25) / 25)
+    half = np.full(25, 0.5)
+    square = np.vstack([np.c_[s, half], np.c_[-half, s], np.c_[-s, -half], np.c_[half, -s]])
+    assert bem.edgewise_added_mass_per_length(1.0, 1.0, square) == pytest.approx(4.754 / 4.0, rel=5e-3)
+
+
+def test_edgewise_added_mass_does_not_depend_on_how_the_outline_is_written():
+    outline, _ = _joukowski(0.2, 0.1, 100)
+    mass = bem.edgewise_added_mass_per_length(1000.0, 1.0, outline)
+    closed = np.vstack([outline, outline[:1]])
+    for same in (outline[::-1], closed, np.roll(outline, 31, axis=0), 250.0 * outline + 3.0):
+        assert bem.edgewise_added_mass_per_length(1000.0, 1.0, same) == pytest.approx(mass, rel=1e-9)
+    chords = np.array([0.0, 1.0, 2.0])
+    np.testing.assert_allclose(bem.edgewise_added_mass_per_length(1000.0, chords, outline), mass * chords**2, rtol=1e-12)
+    assert isinstance(mass, float)
+
+
+@pytest.mark.parametrize("outline", [
+    [0.0, 1.0, 2.0], np.zeros((0, 2)), [[0.0, 0.0], [1.0, 0.0]], [[0.0, 0.0], [0.5, 0.0], [1.0, 0.0]],
+    [[0.0, 0.0], [1.0, np.nan], [1.0, 1.0]], np.ones((5, 3)),
+])
+def test_an_outline_that_is_no_section_is_refused(outline):
+    with pytest.raises(ValueError, match="outline must"):
+        bem.edgewise_added_mass_per_length(1000.0, 1.0, outline)
+
+
 def test_buoyancy_is_the_pressure_integral_round_the_section():
     """Hydrostatic pressure integrated round an ellipse gives ρ g A upwards and nothing sideways."""
     a, b, depth = 0.8, 0.15, 12.0
@@ -107,6 +175,7 @@ def test_arrays_broadcast_and_scalars_return_floats():
     lambda: bem.plate_added_inertia_per_length(1000.0, -1.0, thickness_ratio=0.0),
     lambda: bem.plate_added_inertia_per_length(1000.0, 1.0, thickness_ratio=1.2),
     lambda: bem.plate_added_inertia_per_length(1000.0, 1.0, thickness_ratio=-0.1),
+    lambda: bem.edgewise_added_mass_per_length(1000.0, -1.0, _ellipse(0.2, 20)),
     lambda: bem.buoyancy_per_length(1000.0, np.nan, 9.81),
     lambda: bem.cavitation_margin(-1.0, 0.0, 5.0, **SITE),
     lambda: bem.cavitation_margin(-1.0, 5.0, -1.0, **SITE),

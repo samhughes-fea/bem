@@ -313,6 +313,10 @@
    "kind": "function",
    "signature": "(cp_min: 'npt.ArrayLike', relative_speed_m_s: 'npt.ArrayLike', depth_m: 'npt.ArrayLike', *, density_kg_m3: 'npt.ArrayLike', vapour_pressure_pa: 'npt.ArrayLike', surface_pressure_pa: 'npt.ArrayLike', gravity_m_s2: 'npt.ArrayLike') -> 'np.ndarray | float'"
   },
+  "bem.edgewise_added_mass_per_length": {
+   "kind": "function",
+   "signature": "(density_kg_m3: 'npt.ArrayLike', chord_m: 'npt.ArrayLike', outline: 'npt.ArrayLike') -> 'np.ndarray | float'"
+  },
   "bem.finite_plate_added_mass": {
    "kind": "function",
    "signature": "(density_kg_m3: 'float', span_m: 'npt.ArrayLike', chord_m: 'npt.ArrayLike', *, thickness_ratio: 'npt.ArrayLike', rows: 'int' = 48, columns: 'int' = 8) -> 'FinitePlateAddedMass'"

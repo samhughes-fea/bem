@@ -8,8 +8,8 @@ assembles or a design check reads.
 
 ## 2. Definitions and assumptions
 
-1. The section is a flat plate of chord $c = 2b$ for the added mass: inviscid,
-   unbounded, two-dimensional flow, small motions, no free surface.
+1. For the added mass the flow is inviscid, unbounded and two-dimensional, with small motions and no free surface.
+   The section is a flat plate of chord $c = 2b$ normal to the chord and in pitch, and its own outline along the chord.
 2. The displaced area $A$ is what the section keeps water out of: the area inside the
    outer surface for a sealed blade, the solid material alone for a flooded one.
 3. $h$ is the depth below the free surface, $p_s$ the pressure at the surface, $p_v$ the
@@ -48,6 +48,26 @@ It falls to nothing for a circle, which turns in ideal fluid without moving it. 
 The cross term $\int 2b\sin\theta\, x\,\mathrm dx$ vanishes by symmetry, so about the
 mid-chord heave and pitch do not couple. Motion along the plate moves no fluid.
 
+**Motion along the chord.** A section with thickness does move fluid. Let $x$ run along the chord and
+$\mathbf n = (n_x, n_y)$ point out of the outline $C$. For unit velocity along $x$ the potential $\phi$ outside has
+$\partial\phi/\partial n = n_x$ on $C$ and no circulation. Green's identity at a point just inside $C$ gives
+{cite:p}`newman1977`
+
+\begin{equation*}
+\oint_C \phi\, \mathrm d\theta = \oint_C n_x \ln r \,\mathrm ds ,
+\tag{R7.7}
+\end{equation*}
+
+with $r$ the distance from that point and $\mathrm d\theta$ the angle that $\mathrm ds$ subtends there. The added mass per
+unit span is
+
+\begin{equation*}
+m_e = -\rho \oint_C \phi\, n_x \,\mathrm ds .
+\tag{R7.8}
+\end{equation*}
+
+For an ellipse it is $\rho\pi(\tau b)^2$, which is $\tau^2$ of (R7.1).
+
 **Buoyancy.** The hydrostatic pressure integrated round the section is, by the
 divergence theorem,
 
@@ -81,10 +101,14 @@ Each function evaluates its closed form at every station; arguments broadcast.
 $C_{p,\min}$ comes from the station's pressure curve ([R6](R6_pressure.md)) and $W$ from
 the solved balance ([R1](R1_station_balance.md)).
 
+(R7.7) is solved with $\phi$ constant on each side of the outline and the point at the side's middle; both integrals
+over a side are in closed form. $m_e/(\rho c^2)$ depends on the shape alone, so one solve serves every chord.
+
 ## 5. Implementation
 
 {py:func}`~bem.plate_added_mass_per_length` (R7.1),
 {py:func}`~bem.plate_added_inertia_per_length` (R7.6), which is (R7.2) at $\tau = 0$,
+{py:func}`~bem.edgewise_added_mass_per_length` (R7.7)–(R7.8),
 {py:func}`~bem.buoyancy_per_length` (R7.3) and
 {py:func}`~bem.cavitation_margin` (R7.4)–(R7.5).
 
@@ -98,17 +122,22 @@ the solved balance ([R1](R1_station_balance.md)).
   wrong altogether at a round root. Leaving it out warns, and is refused from 0.5.0 ([U8](../u/U8_stability.md)).
 - (R7.6) is an ellipse's. A symmetric NACA section of the same thickness carries more, because its thickness lies forward:
   2% more at 24% thick and 8% more at 40%. Its heave mass is 2% and 3% below (R7.1).
-- Motion along the chord carries no added mass here. An ellipse has $\rho\pi\tau^2 b^2$ edgewise, $\tau^2$ of its heave mass:
-  6% at 24% thick, 16% at 40%, and as much as in heave where the section is round. Edgewise frequencies in water are
-  therefore too high, and for a light hollow blade far too high: its own mass is small beside even this
-  ([issue 45](https://github.com/samhughes-fea/bem/issues/45)).
+- Without (R7.8) in the structural model, edgewise frequencies in water come out too high, and for a light hollow blade far
+  too high: 43 to 51% in the first three modes of the public blade in
+  [issue 45](https://github.com/samhughes-fea/bem/issues/45) when empty, 10 to 11% when full of water.
+- (R7.8) leaves out the water that escapes round the tip, so it is a little too heavy. Against a boundary element solution of
+  that whole blade, untwisted, it reads the same three frequencies 1.7, 3.3 and 4.5% low when empty, and 0.6, 1.1 and 1.6% low when full.
+- (R7.8) takes the shape, not only the thickness: against the ellipse, a symmetric NACA section has 8% less, and that
+  blade's 24% thick aerofoil 14% less. Camber adds to it, so a thin cambered section can have more than the ellipse.
+- A cambered section also couples motion along and normal to the chord. That term is left out; it is below 0.5% of (R7.1) on that blade's sections.
 - (R7.5) marks the start of cavitation on a smooth section in steady flow. It says
   nothing of its extent, erosion or the loss of lift, and it is only as good as the
   suction peak in $C_p$: a thin-aerofoil curve cuts that peak (R6.3).
 
 ## 7. Verification
 
-The plate coefficients against the integrals above, (R7.6) against the flow round an ellipse, the buoyancy against the pressure
+The plate coefficients against the integrals above, (R7.6) against the flow round an ellipse, (R7.8)
+against exact solutions for ellipses, Joukowski aerofoils and a square, the buoyancy against the pressure
 integral round an ellipse, and the margin at the vapour pressure:
 [V6](../v/V6_water.md).
 

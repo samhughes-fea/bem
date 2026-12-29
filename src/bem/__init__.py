@@ -37,6 +37,7 @@ from bem.rotor import RotorLoads, rotor_loads
 from bem.water import (
     buoyancy_per_length,
     cavitation_margin,
+    edgewise_added_mass_per_length,
     plate_added_inertia_per_length,
     plate_added_mass_per_length,
 )
@@ -76,6 +77,7 @@ __all__ = [
     "aerodynamic_load_case",
     "buoyancy_per_length",
     "cavitation_margin",
+    "edgewise_added_mass_per_length",
     "finite_plate_added_mass",
     "plate_added_inertia_per_length",
     "plate_added_mass_per_length",
