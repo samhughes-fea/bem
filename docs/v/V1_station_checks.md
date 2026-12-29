@@ -26,10 +26,13 @@ stations, the blade-frame transformation (R1.12), and the iteration's history.
   1.35 m, $c = 1.610$ m, $\beta = 12.86°$, 0.5 m/s, 11.5 rpm, two blades, seawater) that
   needs more than 80 half-steps; the RM1 cut-in station at 10 m where the induction
   cancels the relative wind.
+  <!-- blade-numbers: public-inputs, chord and twist from Bir, Lawson and Li (2011), Table 4; the flow and the constant polar are in the test -->
 - **History.** The last row of each station's history is the solved induction and the
   residual (R1.15) never increases.
 
 ## Results
+
+<!-- blade-numbers: public-inputs, chord and twist from Bir, Lawson and Li (2011), Table 4; the flow and the constant polar are in the test -->
 
 | Check | Result |
 |---|---|

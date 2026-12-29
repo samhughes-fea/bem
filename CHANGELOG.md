@@ -24,6 +24,7 @@ All notable changes to this project are listed here. The format follows
 ### Changed
 
 - The public API is checked by the suite's shared script (guidelines decision G-0031): `tests/golden/public-api.json` records every public name in full, and a pull request that removes or changes one needs the `breaking` label. The repository's own snapshot script and test are gone (#38).
+- The numbers beside a published blade's name say where they come from, in `blade-numbers:` comments (#52).
 
 ## [0.3.0] - 2026-12-26
 
