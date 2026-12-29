@@ -13,6 +13,7 @@ must change this page; the shared `conventional / bug-log` check fails it otherw
 | [LD-001](#ld-001) | loads | Cut-in station at z = 2.35 m stopped with "did not converge" while its residual was still falling | Fixed | #2 | next |
 | [LD-002](#ld-002) | loads | Stations from z = 3.55 m on the same cut-in settled on induction (1, −1) and the error did not say so | Fixed | #3 | next |
 | [WL-001](#wl-001) | water loads | The added pitch inertia ignores the section's thickness, and R8 said that thickness hardly matters | Fixed as an option; the default is unchanged | #44 | next |
+| [WL-002](#wl-002) | water loads | The edgewise added mass took an outline that crosses itself and gave a wrong number without an error | Fixed | #50 | next |
 
 Areas: `LD` loads (the blade-element momentum iteration), `PL` polars, `LS` losses, `WL` water loads, `DC` documentation, `PK` packaging and releases.
 
@@ -87,3 +88,24 @@ error in bending per mode. The error in bending stays as a stated limit.
 `tests/test_finite_plate.py::test_thickness_corrects_pitch_and_leaves_heave`.
 
 **Stored results.** None in this repository use the pitch inertia of a thick section.
+
+### WL-002
+
+**Status:** Fixed in #50 (2026-12-29). Never released.
+
+**Symptom.** `edgewise_added_mass_per_length` accepted an outline with points out of order or surfaces that cross, and returned a
+wrong number. On a symmetric section 24% thick: 15% too low with two points swapped, 13% too low with the surfaces crossed near
+the trailing edge, and 6 to 75% too low with the points sorted by $x$.
+
+**Evidence.** Issue 49, with a script.
+
+**Root cause.** The only check on the shape was that it encloses an area. (R7.7) holds for an outline that goes round the section once.
+
+**Fix.** The outline is refused when the angles its sides subtend at the middle of any side do not sum to $2\pi$, or when two sides
+cross. The first alone misses a point that pokes through the other surface by less than half a side. Points that repeat
+to round-off are dropped first, so that an outline closed by hand is not refused.
+
+**Verification.** `tests/test_water.py::test_an_outline_that_crosses_itself_is_refused` fails before the fix;
+`test_sound_outlines_are_not_refused` guards against refusing too much. Values for sound outlines are unchanged to round-off.
+
+**Stored results.** None: nothing used the function yet.

@@ -93,7 +93,7 @@ margin = cavitation_margin(
 )
 ```
 
-For the edgewise added mass, give the outline in any unit, with `x` along the chord. Take 100 points or more, closer together at both edges:
+For the edgewise added mass, give the outline in any unit, with `x` along the chord. Take 100 points or more, closer together at both edges. The outline must span the whole chord and have its twist removed; one that crosses itself is refused. On a twisted blade use it with `finite_plate_added_mass` (below) for the flapwise motion, because the strip coefficients give wrong mode shapes there.
 
 ```python
 from bem import edgewise_added_mass_per_length
@@ -120,7 +120,7 @@ factor = plate.heave_factor(shape)      # added mass in this shape over strip th
 * `heave_kg` and `pitch_kg_m2` are symmetric matrices between the rows at `span_m`. One pair serves every mode. A structural model with shape functions `N` at `span_m` adds `N.T @ heave_kg @ N` to its mass matrix.
 * `heave_factor` is for a model that takes only a mass per unit length. Scale `plate_added_mass_per_length` by it and solve once per bending mode, because each mode has its own factor.
 * `thickness_ratio`, one value or one per station, is required. It corrects `pitch_kg_m2` and leaves `heave_kg` as it is. Pass 0 for a flat plate.
-* Use it on smooth outlines at least five chords long. On a thick blade the bending frequencies come out up to 1% low in the first three modes and 3% in the sixth. Twist and sweep hardly matter. R8 in the [manual](https://samhughes-fea.github.io/bem/) has the limits, and V7 holds the comparison with measurements.
+* Use it on smooth outlines at least five chords long. On a real thick blade the first four bending frequencies come out 1 to 2% low. Twist and sweep hardly matter. R8 in the [manual](https://samhughes-fea.github.io/bem/) has the limits, and V7 holds the comparison with measurements.
 
 ## Public API
 

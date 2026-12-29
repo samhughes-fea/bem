@@ -125,11 +125,19 @@ over a side are in closed form. $m_e/(\rho c^2)$ depends on the shape alone, so 
 - Without (R7.8) in the structural model, edgewise frequencies in water come out too high, and for a light hollow blade far
   too high: 43 to 51% in the first three modes of the public blade in
   [issue 45](https://github.com/samhughes-fea/bem/issues/45) when empty, 10 to 11% when full of water.
-- (R7.8) leaves out the water that escapes round the tip, so it is a little too heavy. Against a boundary element solution of
-  that whole blade, untwisted, it reads the same three frequencies 1.7, 3.3 and 4.5% low when empty, and 0.6, 1.1 and 1.6% low when full.
+- (R7.8) takes each section as part of an endless blade moving as one, so it is too heavy: water escapes round the tip, and it also flows
+  along a blade that bends. The tip accounts for a half to two thirds of the excess, so a tip correction alone would not close it. Against a
+  boundary element solution of that whole blade, with its twist, the same three frequencies read 1.7, 3.2 and 4.5% low when
+  empty, and 0.6, 1.1 and 1.6% low when full ([issue 49](https://github.com/samhughes-fea/bem/issues/49)).
+- Use (R7.8) together with the whole-plate matrix of [R8](R8_finite_plate.md) for motion normal to the chord. Those figures were
+  obtained that way. With the strips of (R7.1) instead, twist mixes the second and third edgewise modes with flapwise ones, and their shapes come out wrong.
+- The outline must span the whole chord, have its twist removed and have its points bunched at both edges. It is scaled to the chord by its
+  length along $x$: one that stops at 98% of the chord reads 3.6% too high, and one turned by 13° about twice too high. On a section 24% thick, 100 points
+  even in $x$ read 0.8% high, and 100 bunched at the edges 0.03% low. An outline that crosses itself is refused.
 - (R7.8) takes the shape, not only the thickness: against the ellipse, a symmetric NACA section has 8% less, and that
   blade's 24% thick aerofoil 14% less. Camber adds to it, so a thin cambered section can have more than the ellipse.
-- A cambered section also couples motion along and normal to the chord. That term is left out; it is below 0.5% of (R7.1) on that blade's sections.
+- A cambered section also couples motion along and normal to the chord. No term is needed for it: it is below 0.5% of (R7.1)
+  on that blade's sections, and moves its frequencies by less than 0.02%.
 - (R7.5) marks the start of cavitation on a smooth section in steady flow. It says
   nothing of its extent, erosion or the loss of lift, and it is only as good as the
   suction peak in $C_p$: a thin-aerofoil curve cuts that peak (R6.3).
