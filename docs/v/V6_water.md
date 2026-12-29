@@ -25,8 +25,8 @@ the cavitation margin.
 
 ## Limits
 
-These are checks of the closed forms. No added mass is compared with a tank test, and
-no margin with an observed inception.
+These are checks of the closed forms. No margin is compared with an observed inception.
+The strip coefficients are compared with measured plates in [V7](V7_finite_plate.md).
 
 ## In CI
 

@@ -1,5 +1,6 @@
 """Steady fluid loads on one blade: blade-element momentum, chordwise pressure and water loads."""
 
+from bem.finite_plate import FinitePlateAddedMass, finite_plate_added_mass
 from bem.load import (
     FALLBACK_NING,
     FALLBACK_NONE,
@@ -54,6 +55,7 @@ __all__ = [
     "AerodynamicLoadCase",
     "CpCurve",
     "CpProvider",
+    "FinitePlateAddedMass",
     "Inflow",
     "OperatingPoint",
     "OuterShape",
@@ -74,6 +76,7 @@ __all__ = [
     "aerodynamic_load_case",
     "buoyancy_per_length",
     "cavitation_margin",
+    "finite_plate_added_mass",
     "plate_added_inertia_per_length",
     "plate_added_mass_per_length",
     "rotor_loads",

@@ -18,6 +18,7 @@ references. Equations are numbered by document, (R1.9), and symbols are listed i
 | [R5](R5_polars.md) | Section polars | `Polar`, `ViternaExtrapolator`, `thin_aerofoil_polar`, `StationPolars` | [V5](../v/V5_polars_pressure.md) |
 | [R6](R6_pressure.md) | Chordwise pressure | `ThinAerofoilCpProvider`, `StallAwareCpProvider`, `XfoilCpProvider` | [V5](../v/V5_polars_pressure.md) |
 | [R7](R7_water.md) | Water loads | `plate_added_mass_per_length`, `plate_added_inertia_per_length`, `buoyancy_per_length`, `cavitation_margin` | [V6](../v/V6_water.md) |
+| [R8](R8_finite_plate.md) | Added mass of a plate of finite span | `finite_plate_added_mass` | [V7](../v/V7_finite_plate.md) |
 
 ```{toctree}
 :maxdepth: 1
@@ -31,4 +32,5 @@ R4_rotor_totals
 R5_polars
 R6_pressure
 R7_water
+R8_finite_plate
 ```

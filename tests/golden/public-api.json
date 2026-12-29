@@ -68,6 +68,19 @@
    "kind": "constant",
    "value": "'none'"
   },
+  "bem.FinitePlateAddedMass": {
+   "kind": "class",
+   "signature": "(span_m: 'FloatArray', heave_kg: 'FloatArray', pitch_kg_m2: 'FloatArray', strip_heave_kg: 'FloatArray') -> None",
+   "members": {
+    "heave_factor": "(self, shape: 'npt.ArrayLike') -> 'float'"
+   },
+   "attributes": [
+    "heave_kg",
+    "pitch_kg_m2",
+    "span_m",
+    "strip_heave_kg"
+   ]
+  },
   "bem.Inflow": {
    "kind": "class",
    "signature": "(speed_m_s: 'float', density_kg_m3: 'float' = 1.225, dynamic_viscosity_pa_s: 'float | None' = None) -> None",
@@ -299,6 +312,10 @@
   "bem.cavitation_margin": {
    "kind": "function",
    "signature": "(cp_min: 'npt.ArrayLike', relative_speed_m_s: 'npt.ArrayLike', depth_m: 'npt.ArrayLike', *, density_kg_m3: 'npt.ArrayLike', vapour_pressure_pa: 'npt.ArrayLike', surface_pressure_pa: 'npt.ArrayLike', gravity_m_s2: 'npt.ArrayLike') -> 'np.ndarray | float'"
+  },
+  "bem.finite_plate_added_mass": {
+   "kind": "function",
+   "signature": "(density_kg_m3: 'float', span_m: 'npt.ArrayLike', chord_m: 'npt.ArrayLike', *, rows: 'int' = 48, columns: 'int' = 8) -> 'FinitePlateAddedMass'"
   },
   "bem.plate_added_inertia_per_length": {
    "kind": "function",

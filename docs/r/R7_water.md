@@ -81,7 +81,9 @@ the solved balance ([R1](R1_station_balance.md)).
 ## 6. Limits
 
 - (R7.1) and (R7.2) leave out thickness, tip effects, viscosity, reduced frequency,
-  the free surface and neighbouring blades. They are not fitted to a test.
+  the free surface and neighbouring blades. They are not fitted to a test. In bending they
+  count too much water, more so in higher modes; [R8](R8_finite_plate.md) has the flow along
+  the span and round the tips.
 - (R7.5) marks the start of cavitation on a smooth section in steady flow. It says
   nothing of its extent, erosion or the loss of lift, and it is only as good as the
   suction peak in $C_p$: a thin-aerofoil curve cuts that peak (R6.3).

@@ -17,7 +17,7 @@ evidence that it computes it correctly, and **D** records how it is developed.
   [V3](v/V3_losses.md), [V4](v/V4_native_parity.md).
 - **Polars and surface pressure:** [R5](r/R5_polars.md), [R6](r/R6_pressure.md) and
   [V5](v/V5_polars_pressure.md).
-- **A blade in water:** [U9](u/U9_water.md), [R7](r/R7_water.md) and [V6](v/V6_water.md).
+- **A blade in water:** [U9](u/U9_water.md), [R7](r/R7_water.md), [R8](r/R8_finite_plate.md), [V6](v/V6_water.md) and [V7](v/V7_finite_plate.md).
 
 How bem fits with the other tools of the suite, and what it must never hold, is
 in the shared [repository types](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/repo-types.md)
