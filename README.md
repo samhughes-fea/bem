@@ -107,7 +107,7 @@ factor = plate.heave_factor(shape)      # added mass in this shape over strip th
 
 * `heave_kg` and `pitch_kg_m2` are symmetric matrices between the rows at `span_m`. One pair serves every mode. A structural model with shape functions `N` at `span_m` adds `N.T @ heave_kg @ N` to its mass matrix.
 * `heave_factor` is for a model that takes only a mass per unit length. Scale `plate_added_mass_per_length` by it and solve once per bending mode, because each mode has its own factor.
-* Twist, sweep and thickness are left out; [R8](https://samhughes-fea.github.io/bem/r/R8_finite_plate.html) says how little they matter, and [V7](https://samhughes-fea.github.io/bem/v/V7_finite_plate.html) holds the comparison with measurements.
+* Twist, sweep and thickness are left out; R8 in the [manual](https://samhughes-fea.github.io/bem/) says how little they matter, and V7 holds the comparison with measurements.
 
 ## Public API
 
