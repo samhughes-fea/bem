@@ -9,11 +9,11 @@ All notable changes to this project are listed here. The format follows
 ### Added
 
 - `finite_plate_added_mass` and its result `FinitePlateAddedMass`: the added mass of the blade's outline as one plate, with the water that flows along the span and round the tips, as matrices that serve every mode. It is an option; the strip coefficients are unchanged. R8 and V7 hold the theory and the checks against exact solutions and measured plates (#40, refs #39).
-- `thickness_ratio` on `plate_added_inertia_per_length` and `finite_plate_added_mass` corrects the added pitch inertia of thick sections. Without it both still give a thin plate's, which is 13% too heavy at 24% thickness (WL-001) (#PR, refs #42).
+- `thickness_ratio` on `plate_added_inertia_per_length` and `finite_plate_added_mass` corrects the added pitch inertia of thick sections. Without it both still give a thin plate's, which is 13% too heavy at 24% thickness (WL-001) (#44, refs #42).
 
 ### Fixed
 
-- R7, R8 and V7 state what thickness does in pitch and in bending, and where the whole-plate added mass applies. R8 had said that thickness hardly matters (WL-001) (#PR, refs #42).
+- R7, R8 and V7 state what thickness does in pitch and in bending, and where the whole-plate added mass applies. R8 had said that thickness hardly matters (WL-001) (#44, refs #42).
 
 ### Changed
 

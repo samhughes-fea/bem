@@ -12,7 +12,7 @@ must change this page; the shared `conventional / bug-log` check fails it otherw
 |---|---|---|---|---|---|
 | [LD-001](#ld-001) | loads | Cut-in station at z = 2.35 m stopped with "did not converge" while its residual was still falling | Fixed | #2 | next |
 | [LD-002](#ld-002) | loads | Stations from z = 3.55 m on the same cut-in settled on induction (1, −1) and the error did not say so | Fixed | #3 | next |
-| [WL-001](#wl-001) | water loads | The added pitch inertia ignores the section's thickness, and R8 said that thickness hardly matters | Fixed as an option; the default is unchanged | #PR | next |
+| [WL-001](#wl-001) | water loads | The added pitch inertia ignores the section's thickness, and R8 said that thickness hardly matters | Fixed as an option; the default is unchanged | #44 | next |
 
 Areas: `LD` loads (the blade-element momentum iteration), `PL` polars, `LS` losses, `WL` water loads, `DC` documentation, `PK` packaging and releases.
 
@@ -66,7 +66,7 @@ induction and the radius. The station is neither returned as a load nor dropped.
 
 ### WL-001
 
-**Status:** Fixed in #PR as an option (2026-12-29). The default of the released function still is the thin plate;
+**Status:** Fixed in #44 as an option (2026-12-29). The default of the released function still is the thin plate;
 changing it is the owner's decision.
 
 **Symptom.** `plate_added_inertia_per_length` (since 0.3.0) and `pitch_kg_m2` of `finite_plate_added_mass`
