@@ -12,7 +12,9 @@ must change this page; the shared `conventional / bug-log` check fails it otherw
 |---|---|---|---|---|---|
 | [LD-001](#ld-001) | loads | Cut-in station at z = 2.35 m stopped with "did not converge" while its residual was still falling | Fixed | #2 | next |
 | [LD-002](#ld-002) | loads | Stations from z = 3.55 m on the same cut-in settled on induction (1, −1) and the error did not say so | Fixed | #3 | next |
-Areas: `LD` loads (the blade-element momentum iteration), `PL` polars, `LS` losses, `DC` documentation, `PK` packaging and releases.
+| [WL-001](#wl-001) | water loads | The added pitch inertia ignores the section's thickness, and R8 said that thickness hardly matters | Fixed as an option; the default is unchanged | #PR | next |
+
+Areas: `LD` loads (the blade-element momentum iteration), `PL` polars, `LS` losses, `WL` water loads, `DC` documentation, `PK` packaging and releases.
 
 The page was added on 2026-12-05. LD-001 and LD-002 are recorded from their pull
 requests, which hold the evidence.
@@ -59,3 +61,29 @@ be read from it.
 induction and the radius. The station is neither returned as a load nor dropped.
 
 **Verification.** `tests/test_aerodynamic_load_case.py::test_cut_in_at_3_55_m_keeps_the_induction_that_cancelled_the_wind`.
+
+## Water loads (WL)
+
+### WL-001
+
+**Status:** Fixed in #PR as an option (2026-12-29). The default of the released function still is the thin plate;
+changing it is the owner's decision.
+
+**Symptom.** `plate_added_inertia_per_length` (since 0.3.0) and `pitch_kg_m2` of `finite_plate_added_mass`
+(unreleased) are too heavy for thick sections: 13% at 24% thickness, 42% at 40%, and a round root should
+have none. Twist frequencies in water come out low. R8 said that the plate stands for a thick blade, and gave
+the effect of thickness in bending as 0.8 to 3.6%.
+
+**Evidence.** Issue 42. The pitch inertia of an ellipse is the plate's times $(1-\tau^2)^2$; source panels round
+ellipses confirm it. A round bar bent in a wave of 5 chords carries 15% less water than the plate gives.
+
+**Root cause.** (R7.2) was derived for a plate and used for blades without a stated limit on thickness. R8 took
+the heave coefficient's independence of thickness for pitch as well, and took its bending limits from a body that moves without bending.
+
+**Fix.** Both functions take `thickness_ratio`. R7, R8 and the docstrings state the error without it, and R8 the
+error in bending per mode. The error in bending stays as a stated limit.
+
+**Verification.** `tests/test_water.py::test_pitch_inertia_of_a_thick_section_is_the_ellipse_s` and
+`tests/test_finite_plate.py::test_thickness_corrects_pitch_and_leaves_heave`.
+
+**Stored results.** None in this repository use the pitch inertia of a thick section.

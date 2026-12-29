@@ -35,6 +35,16 @@ I_a = \rho \int_{-b}^{b} b^2 \sin\theta\cos\theta\; x \,\mathrm dx = \frac{\rho\
 \tag{R7.2}
 \end{equation*}
 
+**Thickness.** For an ellipse with half axes $b$ and $\tau b$, where $\tau$ is the thickness over the chord, the heave
+coefficient is still (R7.1), and the pitch inertia is {cite:p}`newman1977`
+
+\begin{equation*}
+I_a = \frac{\rho\pi b^4}{8}\,(1-\tau^2)^2 .
+\tag{R7.6}
+\end{equation*}
+
+It falls to nothing for a circle, which turns in ideal fluid without moving it. The plate is $\tau = 0$.
+
 The cross term $\int 2b\sin\theta\, x\,\mathrm dx$ vanishes by symmetry, so about the
 mid-chord heave and pitch do not couple. Motion along the plate moves no fluid.
 
@@ -74,7 +84,7 @@ the solved balance ([R1](R1_station_balance.md)).
 ## 5. Implementation
 
 {py:func}`~bem.plate_added_mass_per_length` (R7.1),
-{py:func}`~bem.plate_added_inertia_per_length` (R7.2),
+{py:func}`~bem.plate_added_inertia_per_length` (R7.2) and, given a thickness ratio, (R7.6),
 {py:func}`~bem.buoyancy_per_length` (R7.3) and
 {py:func}`~bem.cavitation_margin` (R7.4)–(R7.5).
 
@@ -84,13 +94,17 @@ the solved balance ([R1](R1_station_balance.md)).
   the free surface and neighbouring blades. They are not fitted to a test. In bending they
   count too much water, more so in higher modes; [R8](R8_finite_plate.md) has the flow along
   the span and round the tips.
+- The default is the thin plate, (R7.2). It is too heavy in pitch by 3% on a section 12% thick, 13% at 24% and 42% at 40%, and
+  wrong altogether at a round root. Give the thickness ratio to get (R7.6).
+- (R7.6) is an ellipse's. A symmetric NACA section of the same thickness carries more, because its thickness lies forward:
+  2% more at 24% thick and 8% more at 40%. Its heave mass is 2% and 3% below (R7.1).
 - (R7.5) marks the start of cavitation on a smooth section in steady flow. It says
   nothing of its extent, erosion or the loss of lift, and it is only as good as the
   suction peak in $C_p$: a thin-aerofoil curve cuts that peak (R6.3).
 
 ## 7. Verification
 
-The plate coefficients against the integrals above, the buoyancy against the pressure
+The plate coefficients against the integrals above, (R7.6) against the flow round an ellipse, the buoyancy against the pressure
 integral round an ellipse, and the margin at the vapour pressure:
 [V6](../v/V6_water.md).
 

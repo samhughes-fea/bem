@@ -40,6 +40,13 @@ shell-fem's [Example 49](https://github.com/samhughes-fea/shell-fem/tree/main/ex
 Strip theory's error in first and second bending comes out as 7.6 and 9.3% at five chords (there 7.6 and 9.4%) and as 4.0 and
 4.7% at ten (there 4.0 and 4.8%). Both are potential flow with panels, so this checks the program, not the physics.
 
+### Code to code: thick bodies
+
+An independent solution of the plate, with linear jumps on triangles, agrees with (R8.4). A boundary element solution of the closed
+body gives the limits for thick blades in [R8, section 6](../r/R8_finite_plate.md). Both are in
+[issue 42](https://github.com/samhughes-fea/bem/issues/42), not in CI. The pitch correction (R8.8) returns (R7.6) on a
+long plate and zero over a round root; on a short blade it has no reference to compare with.
+
 ### Measurement: tapered plates
 
 Gracey {cite:p}`gracey1941` swung plates of span 4 mean chords in a vacuum tank. His Figure 14 gives
@@ -73,7 +80,7 @@ Another paper quotes frequencies in air up to 3% lower for the square plate.
 
 On the long plate the bending error falls from between 5 and 11% to between 1 and 2%. On the square plate
 (R8.4) is as far above the test as strip theory is below it. Other potential-flow solutions are too, so the
-gap is not in the panels; it is not explained. A blade is nearer the long plate. In twist, strip theory lands closer to the
+gap is not in the panels. [Issue 43](https://github.com/samhughes-fea/bem/issues/43) traces part of it, and most of the long plate's in bending, to the thickness and square edges of the measured plates, which (R8.4) leaves out; the rest is not explained. A blade is nearer the long plate. In twist, strip theory lands closer to the
 test: potential flow lifts every mode 1 to 2% above it, and in twist the strip error happens to cancel that.
 
 ## What strip theory costs
@@ -91,7 +98,7 @@ Taper helps the first mode, because less water moves at a narrow tip.
 
 ## Limits
 
-No blade has been compared with a measurement in water. The measured cantilevers are uniform and thin,
+The plate reads low in frequency on a thick blade ([R8, section 6](../r/R8_finite_plate.md)). No blade has been compared with a measurement in water. The measured cantilevers are uniform and thin,
 and the measured tapered plates are rigid.
 
 ## In CI
@@ -106,6 +113,8 @@ All in `tests/test_finite_plate.py`.
 | Middle of an endless plate | $10^{-5}$ (`test_the_middle_of_an_endless_plate_is_exact_for_any_number_of_columns`) |
 | Ends of a long plate | 5% of what they take off (`test_a_long_plate_tends_to_strip_theory`) |
 | Symmetry, sign and convergence | exact; 0.4% (`test_the_matrices_are_symmetric_positive_and_converged_on_a_blade_outline`) |
+| Thickness in pitch | $10^{-5}$ on a long plate; exactly zero over a round root (`test_thickness_corrects_pitch_and_leaves_heave`) |
+| A chord that jumps, 96 rows | 1% (`test_a_chord_that_jumps_needs_more_rows`) |
 | Factors differ between modes | by at least 0.02 and 0.05 (`test_each_mode_has_its_own_factor`) |
 | Measured tapered plates | 4% (`test_measured_inertia_of_tapered_plates`) |
 | Measured cantilevers | 3.5% on the long plate, 15% on the square one (`test_measured_drop_in_frequency_from_air_to_water`) |

@@ -73,14 +73,18 @@ def _normal_velocity(points: FloatArray, corners: list[FloatArray]) -> FloatArra
 
 
 def finite_plate_added_mass(density_kg_m3: float, span_m: npt.ArrayLike, chord_m: npt.ArrayLike, *,
-                            rows: int = 48, columns: int = 8) -> FinitePlateAddedMass:
+                            thickness_ratio: npt.ArrayLike | None = None, rows: int = 48,
+                            columns: int = 8) -> FinitePlateAddedMass:
     """Added mass of a flat plate of varying chord, with three-dimensional flow.
 
     ``chord_m`` at the increasing stations ``span_m`` gives the outline, linear
     between stations, on a straight mid-chord line; it may be zero at either end only.
     Both ends are free edges that water flows round. ``rows`` and ``columns`` are the
-    panels along the span and across the chord. Twist, sweep and thickness are left
-    out (R8, section 6).
+    panels along the span and across the chord; take 96 rows where the chord jumps.
+    ``thickness_ratio``, the thickness over the chord at the same stations, from 0 to 1,
+    corrects ``pitch_kg_m2``. Without it the pitch inertia is a thin plate's, 13 % too heavy for
+    sections 24 % thick and wholly wrong at a round root. It leaves ``heave_kg`` as it
+    is. Twist, sweep and what thickness does in bending are left out (R8, section 6).
 
     >>> plate = finite_plate_added_mass(1000.0, [0.0, 10.0], [1.0, 1.0])
     >>> tip_bends = (plate.span_m / 10.0) ** 2
@@ -97,6 +101,9 @@ def finite_plate_added_mass(density_kg_m3: float, span_m: npt.ArrayLike, chord_m
         raise ValueError("chord_m must hold one finite chord per station of span_m")
     if np.any(chord < 0.0) or np.any(chord[1:-1] == 0.0) or not np.any(chord):
         raise ValueError("chord_m must be > 0, except that it may be zero at one end or both")
+    thickness = np.zeros_like(span) if thickness_ratio is None else np.asarray(thickness_ratio, dtype=np.float64)
+    if thickness.shape != span.shape or not np.all((thickness >= 0.0) & (thickness <= 1.0)):
+        raise ValueError("thickness_ratio must hold one value from 0 to 1 per station of span_m")
     if rows < 2 or columns < 3:
         raise ValueError(f"rows must be at least 2 and columns at least 3, got {rows} and {columns}")
 
@@ -122,6 +129,9 @@ def finite_plate_added_mass(density_kg_m3: float, span_m: npt.ArrayLike, chord_m
     centre = arm * np.cos(0.5 * np.pi / columns)  # of the panel, a little inside its control point
     heave = rho * (motion * area[:, None]).T @ jump[:, :rows]
     pitch = rho * (motion * (area * centre)[:, None]).T @ jump[:, rows:]
+    # The plate's pitch inertia times (1 - t^2)^2, an ellipse's, taken half on each side to stay symmetric and positive.
+    thin = 1.0 - np.interp(row, span, thickness) ** 2
+    pitch *= np.outer(thin, thin)
     return FinitePlateAddedMass(
         span_m=row,
         heave_kg=0.5 * (heave + heave.T),

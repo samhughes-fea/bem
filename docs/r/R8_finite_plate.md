@@ -77,6 +77,19 @@ centre. Then $2T = \mathbf w^\mathsf T \mathbf M_h \mathbf w + \mathbf q^\mathsf
 \end{equation*}
 
 The outline is symmetric about the mid-chord line, so heave and pitch do not couple.
+
+**Thickness in pitch.** The added pitch inertia of an ellipse with half axes $b$ and $\tau b$ is
+$\rho\pi b^4 (1-\tau^2)^2/8$, that of the plate times $(1-\tau^2)^2$ ([R7](R7_water.md), (R7.6)). With $\tau$ given at
+the stations and $\mathbf D = \operatorname{diag}(1-\tau^2)$ at the rows, $\mathbf M_p$ becomes
+
+\begin{equation*}
+\mathbf D\, \mathbf M_p\, \mathbf D .
+\tag{R8.8}
+\end{equation*}
+
+It is symmetric, exact for a long blade of one section, and zero over a round root. The correction is
+two-dimensional: how thickness changes the flow along the span in pitch is left out. Without $\tau$ the plate stays thin.
+
 (R8.1) is self-adjoint; the panels keep that only to their own error, so the symmetric
 part is returned.
 
@@ -117,16 +130,44 @@ Implemented in {py:func}`~bem.finite_plate_added_mass`; $J$ is
 
 ## 6. Limits
 
-Each was measured with a separate calculation on a blade outline 7.5 mean chords long.
+**Use.** Smooth outlines at least five chords long. On a square plate the first bending frequency
+in water is 13% above the measurement ([V7](../v/V7_finite_plate.md)). Take 96 rows instead of 48 where the
+chord jumps within a fifth of a chord: 48 rows put up to 1.6% too much mass in the first six bending shapes there,
+against less than 0.9% on smooth outlines.
+
+**Twist and sweep.** Measured with a separate calculation on a blade outline 7.5 mean chords long.
 
 | Left out | Effect on the added mass in bending |
 |---|---|
 | Twist, 11° between root and tip | below 0.02% |
 | Sweep of the mid-chord line, 2% of the span | below 0.15% |
-| Thickness, 24% of the chord (an ellipsoid, exactly) | 0.8% less than the plate |
-| A round section over the whole blade (likewise) | 3.6% less than the plate |
 
-- The strip coefficient of an elliptic section does not depend on its thickness, so the plate stands for a thick blade.
+**Thickness in bending.** The strip coefficient of an ellipse in heave does not depend on its thickness, but the flow
+along the span does. A thick section moves less water than the plate, and the shorter the bending wave the less. A round bar bent
+in a wave has an exact answer, $-K_1(ka)/\bigl(ka\,K_1'(ka)\bigr)$ of strip theory, with $a$ its radius and $k$ the wave number:
+
+| Wave length, chords | Plate over round bar |
+|---|---|
+| 20 | 3% high |
+| 10 | 7% high |
+| 5 | 15% high |
+| 3 | 23% high |
+
+On a thick blade the plate therefore reads low in frequency, more so in higher modes. For an outline 7.5 mean chords long, round at the root
+and 21% thick at the tip (an assumed thickness, no twist), against a boundary element solution of the closed body:
+
+| Bending mode | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| (R8.4), frequency error | −0.1% | −0.3% | −1.0% | −1.9% | −2.6% | −3.1% |
+| Strip theory, frequency error | −3.6% | −8.0% | −11.7% | −15.2% | −18.6% | −21.6% |
+
+Those two rows come from the independent check in [issue 42](https://github.com/samhughes-fea/bem/issues/42).
+
+**Thickness in pitch.** Without $\tau$ the inertia is too heavy by 3% at $\tau = 0.12$, 13% at 0.24, 42% at 0.4 and 284% at 0.7,
+and a round root should have none. With it, see the limits of (R7.6).
+
+**Also left out.**
+
 - Motion along the chord still carries no added mass.
 - The hub, the other blades, a free surface, viscosity and the wake of a blade in a current are left out.
 - A plate that bends across its chord does not move in rigid rows; its chordwise modes are outside (R8.4).

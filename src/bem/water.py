@@ -47,17 +47,27 @@ def plate_added_mass_per_length(density_kg_m3: npt.ArrayLike, chord_m: npt.Array
     return _out(rho * np.pi * (c / 2.0) ** 2)
 
 
-def plate_added_inertia_per_length(density_kg_m3: npt.ArrayLike, chord_m: npt.ArrayLike) -> np.ndarray | float:
-    """Added pitch inertia per unit span of a flat plate about its mid-chord, ``ρ π (c/2)⁴ / 8`` (kg·m²/m).
+def plate_added_inertia_per_length(density_kg_m3: npt.ArrayLike, chord_m: npt.ArrayLike,
+                                   thickness_ratio: npt.ArrayLike = 0.0) -> np.ndarray | float:
+    """Added pitch inertia per unit span about the mid-chord, ``ρ π (c/2)⁴ (1 − τ²)² / 8`` (kg·m²/m).
 
-    About the mid-chord it does not couple with :func:`plate_added_mass_per_length`.
+    ``thickness_ratio`` is the section's thickness over its chord, ``τ``, from 0 to 1.
+    The default, 0, is a flat plate, which is 13 % too heavy for a section 24 % thick and
+    42 % too heavy at 40 %. The factor is exact for an ellipse: a round section, ``τ = 1``,
+    turns without moving water. About the mid-chord the inertia does not couple with
+    :func:`plate_added_mass_per_length`, which needs no such factor.
 
     >>> round(plate_added_inertia_per_length(1000.0, 2.0), 3)
     392.699
+    >>> round(plate_added_inertia_per_length(1000.0, 2.0, thickness_ratio=0.24), 3)
+    348.763
     """
     rho = _finite("density_kg_m3", density_kg_m3)
     c = _finite("chord_m", chord_m)
-    return _out(rho * np.pi * (c / 2.0) ** 4 / 8.0)
+    tau = _finite("thickness_ratio", thickness_ratio)
+    if np.any(tau > 1.0):
+        raise ValueError(f"thickness_ratio must be finite and from 0 to 1, got {thickness_ratio!r}")
+    return _out(rho * np.pi * (c / 2.0) ** 4 / 8.0 * (1.0 - tau**2) ** 2)
 
 
 def buoyancy_per_length(density_kg_m3: npt.ArrayLike, displaced_area_m2: npt.ArrayLike,

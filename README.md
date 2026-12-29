@@ -75,7 +75,7 @@ XFOIL is optional. `XfoilAnalysis` runs alpha sweeps and Cp distributions on uni
 These functions give what a blade in water carries. The first four work station by station: they take numbers or arrays, and the caller supplies the chord, displaced area, density, depth and pressures.
 
 * `plate_added_mass_per_length(ρ, c)` is `ρ π (c/2)²`, the added mass of a flat plate moving normal to its chord. It acts at the mid-chord.
-* `plate_added_inertia_per_length(ρ, c)` is `ρ π (c/2)⁴ / 8`, its added pitch inertia about the mid-chord.
+* `plate_added_inertia_per_length(ρ, c)` is `ρ π (c/2)⁴ / 8`, its added pitch inertia about the mid-chord. That is a thin plate's, and too heavy for a thick section: 13% at 24% thickness, 42% at 40%. Pass `thickness_ratio` to correct it.
 * `buoyancy_per_length(ρ, A, g)` is `ρ A g`, against gravity, through the centroid of the displaced area.
 * `cavitation_margin(cp_min, relative_speed, depth, ...)` is the cavitation number plus the lowest pressure coefficient. A negative margin means cavitation.
 
@@ -107,7 +107,8 @@ factor = plate.heave_factor(shape)      # added mass in this shape over strip th
 
 * `heave_kg` and `pitch_kg_m2` are symmetric matrices between the rows at `span_m`. One pair serves every mode. A structural model with shape functions `N` at `span_m` adds `N.T @ heave_kg @ N` to its mass matrix.
 * `heave_factor` is for a model that takes only a mass per unit length. Scale `plate_added_mass_per_length` by it and solve once per bending mode, because each mode has its own factor.
-* Twist, sweep and thickness are left out; R8 in the [manual](https://samhughes-fea.github.io/bem/) says how little they matter, and V7 holds the comparison with measurements.
+* `pitch_kg_m2` is a thin plate's unless you pass `thickness_ratio` at the stations. Do so for any real blade.
+* Use it on smooth outlines at least five chords long. On a thick blade the bending frequencies come out up to 1% low in the first three modes and 3% in the sixth. Twist and sweep hardly matter. R8 in the [manual](https://samhughes-fea.github.io/bem/) has the limits, and V7 holds the comparison with measurements.
 
 ## Public API
 
