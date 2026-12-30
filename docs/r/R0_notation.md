@@ -14,7 +14,8 @@ here in the same change.
    $X$ flapwise toward the suction side, $Y$ edgewise toward the trailing edge, $Z$
    along the span, pitched with the blade ([U3](../u/U3_blade_frame.md)).
 3. **Signs.** Twist $\beta$ is positive when it turns the nose toward the axial inflow;
-   pitch $\theta_p$ likewise. The pitching moment is positive nose-up.
+   pitch $\theta_p$ likewise. The pitching moment is positive nose-up,
+   about the point on the chord line that the polar's $C_m$ refers to.
 4. **Equations and figures** are numbered within their document and carry its key:
    (R1.4), Figure R1.1.
 5. **Citations** are author and year, for example {cite:t}`ning2014`; the entries are

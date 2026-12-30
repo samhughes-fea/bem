@@ -2,6 +2,7 @@
 
 import math
 
+import numpy as np
 import pytest
 
 from bem import Inflow, OperatingPoint, OuterShape, aerodynamic_load_case
@@ -235,3 +236,42 @@ def test_parked_pitched_station_turns_the_rotor_plane_forces_into_b():
     assert case.force_X_n_per_m[0] == pytest.approx(lift * math.sin(p) + drag * math.cos(p), rel=1e-12)
     assert case.normal_force_n_per_m[0] == pytest.approx(drag, rel=1e-12)
     assert case.tangential_force_n_per_m[0] == pytest.approx(lift, rel=1e-12)
+
+
+def _two_station_case(**kwargs):
+    outer = OuterShape(r_m=(10.0, 20.0), chord_m=(1.5, 1.2), twist_deg=(6.0, 2.0),
+                       aerofoil=("a", "b"), **kwargs)
+    point = OperatingPoint(inflow=Inflow(speed_m_s=8.0, density_kg_m3=1.25),
+                           rotor_speed_rad_s=1.2, pitch_deg=0.0, n_blades=3)
+    return aerodynamic_load_case(
+        outer, point, lambda aerofoil, alpha: (2.0 * math.pi * alpha, 0.01, -0.05))
+
+
+def test_reference_point_is_unset_unless_given():
+    """No quarter chord is assumed for a load whose reference point nobody stated."""
+
+    assert _two_station_case().reference_chord_fraction is None
+
+
+def test_reference_point_reaches_the_load_case_and_moves_no_load():
+    plain = _two_station_case()
+    stated = _two_station_case(reference_chord_fraction=[0.5, 0.25])
+
+    assert isinstance(stated.reference_chord_fraction, np.ndarray)
+    assert stated.reference_chord_fraction.tolist() == [0.5, 0.25]
+    for name in ("lift_n_per_m", "drag_n_per_m", "pitch_moment_nm_per_m", "force_X_n_per_m",
+                 "force_Y_n_per_m", "normal_force_n_per_m", "tangential_force_n_per_m",
+                 "axial_induction", "tangential_induction"):
+        np.testing.assert_array_equal(getattr(stated, name), getattr(plain, name))
+
+
+@pytest.mark.parametrize("value, message", [
+    ((0.25,), "one value per station"),
+    (0.25, "one value per station"),
+    ((0.25, 1.2), "between 0"),
+    ((-0.1, 0.25), "between 0"),
+    ((0.25, math.nan), "reference_chord_fraction"),
+])
+def test_reference_point_is_validated(value, message):
+    with pytest.raises(ValueError, match=message):
+        _two_station_case(reference_chord_fraction=value)

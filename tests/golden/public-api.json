@@ -2,7 +2,7 @@
  "public": {
   "bem.AerodynamicLoadCase": {
    "kind": "class",
-   "signature": "(operating_point: 'OperatingPoint', r_m: 'np.ndarray', lift_n_per_m: 'np.ndarray', drag_n_per_m: 'np.ndarray', pitch_moment_nm_per_m: 'np.ndarray', force_X_n_per_m: 'np.ndarray', force_Y_n_per_m: 'np.ndarray', inflow_angle_rad: 'np.ndarray', angle_of_attack_rad: 'np.ndarray', axial_induction: 'np.ndarray', tangential_induction: 'np.ndarray', loss_factor: 'np.ndarray | None' = None, loss_model: 'str' = 'none', convergence_history: 'tuple[np.ndarray, ...]' = (), relative_speed_m_s: 'np.ndarray | None' = None, lift_coefficient: 'np.ndarray | None' = None, drag_coefficient: 'np.ndarray | None' = None, normal_force_n_per_m: 'np.ndarray | None' = None, tangential_force_n_per_m: 'np.ndarray | None' = None, used_fallback: 'np.ndarray | None' = None, free_stream: 'np.ndarray | None' = None, fallback: 'str' = 'none', reynolds: 'np.ndarray | None' = None, pressure: 'tuple[CpCurve, ...]' = ()) -> None",
+   "signature": "(operating_point: 'OperatingPoint', r_m: 'np.ndarray', lift_n_per_m: 'np.ndarray', drag_n_per_m: 'np.ndarray', pitch_moment_nm_per_m: 'np.ndarray', force_X_n_per_m: 'np.ndarray', force_Y_n_per_m: 'np.ndarray', inflow_angle_rad: 'np.ndarray', angle_of_attack_rad: 'np.ndarray', axial_induction: 'np.ndarray', tangential_induction: 'np.ndarray', loss_factor: 'np.ndarray | None' = None, loss_model: 'str' = 'none', convergence_history: 'tuple[np.ndarray, ...]' = (), relative_speed_m_s: 'np.ndarray | None' = None, lift_coefficient: 'np.ndarray | None' = None, drag_coefficient: 'np.ndarray | None' = None, normal_force_n_per_m: 'np.ndarray | None' = None, tangential_force_n_per_m: 'np.ndarray | None' = None, used_fallback: 'np.ndarray | None' = None, free_stream: 'np.ndarray | None' = None, fallback: 'str' = 'none', reynolds: 'np.ndarray | None' = None, pressure: 'tuple[CpCurve, ...]' = (), reference_chord_fraction: 'np.ndarray | None' = None) -> None",
    "attributes": [
     "angle_of_attack_rad",
     "axial_induction",
@@ -23,6 +23,7 @@
     "pitch_moment_nm_per_m",
     "pressure",
     "r_m",
+    "reference_chord_fraction",
     "relative_speed_m_s",
     "reynolds",
     "tangential_force_n_per_m",
@@ -122,12 +123,13 @@
   },
   "bem.OuterShape": {
    "kind": "class",
-   "signature": "(r_m: 'Sequence[float]', chord_m: 'Sequence[float]', twist_deg: 'Sequence[float]', aerofoil: 'Sequence[str]', hub_radius_m: 'float | None' = None, tip_radius_m: 'float | None' = None, width_m: 'Sequence[float] | None' = None) -> None",
+   "signature": "(r_m: 'Sequence[float]', chord_m: 'Sequence[float]', twist_deg: 'Sequence[float]', aerofoil: 'Sequence[str]', hub_radius_m: 'float | None' = None, tip_radius_m: 'float | None' = None, width_m: 'Sequence[float] | None' = None, reference_chord_fraction: 'Sequence[float] | None' = None) -> None",
    "attributes": [
     "aerofoil",
     "chord_m",
     "hub_radius_m",
     "r_m",
+    "reference_chord_fraction",
     "tip_radius_m",
     "twist_deg",
     "width_m"
