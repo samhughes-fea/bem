@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0001",
+  "module": "src/bem/finite_plate.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "bem.finite_plate",
+          "bem.finite_plate.FinitePlateAddedMass",
+          "bem.finite_plate.FinitePlateAddedMass.heave_factor"
+        ],
+        "coverage": 0.253,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/bem/finite_plate.py, max_tokens=8000)",
+    "bundle_hash": "sha256:7402890ea042e660206940438127b9b4a2906faef85a7e9bdea6003c786c5de0",
+    "tokens": 651,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}
