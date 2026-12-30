@@ -183,6 +183,14 @@ class OuterShape:
     ``tip_radius_m`` are required for Prandtl tip and hub loss.
     ``width_m`` is the width of the annulus each station stands for; rotor
     totals (:func:`bem.rotor.rotor_loads`) need it and the tip radius.
+
+    ``reference_chord_fraction`` says where on the chord line the section's
+    force acts and its moment is taken: the distance from the leading edge
+    over the chord, 0 to 1, one value per station. It is the point the
+    polar's ``Cm`` is about (windIO's ``aerodynamic_center``), often 0.25 but
+    not always. It changes no number; the load case carries it to whoever
+    puts the load on a structure. ``None``, the default, means not stated,
+    and no value is assumed.
     """
 
     r_m: Sequence[float]
@@ -192,6 +200,7 @@ class OuterShape:
     hub_radius_m: float | None = None
     tip_radius_m: float | None = None
     width_m: Sequence[float] | None = None
+    reference_chord_fraction: Sequence[float] | None = None
 
     def __post_init__(self) -> None:
         z = tuple(_finite("r", value) for value in self.r_m)
@@ -219,6 +228,8 @@ class OuterShape:
                 raise ValueError("width must have one value per station")
             if any(value <= 0.0 for value in width):
                 raise ValueError("width must be positive")
+        reference = _chord_fractions(self.reference_chord_fraction, n)
+        object.__setattr__(self, "reference_chord_fraction", reference)
         object.__setattr__(self, "width_m", width)
         object.__setattr__(self, "r_m", z)
         object.__setattr__(self, "chord_m", chord)
@@ -241,6 +252,13 @@ class AerodynamicLoadCase:
     that resultant in the blade frame B. Pitch moment is per unit span,
     positive nose-up: a moment about ``+Z`` in B, which turns the leading edge
     toward the suction side.
+
+    ``reference_chord_fraction`` is the point on the chord line where the
+    force acts and which the pitch moment is about: the distance from the
+    leading edge over the chord at each station, as given on the outer shape.
+    To move the load to another point, move the force there and add its moment
+    about that point to the pitch moment, both positive nose-up. ``None``
+    means the outer shape did not say; do not read it as 0.25.
 
     ``normal_force_n_per_m`` and ``tangential_force_n_per_m`` are the same
     resultant in the rotor plane, per blade: along the rotor axis (thrust,
@@ -288,6 +306,7 @@ class AerodynamicLoadCase:
     fallback: str = FALLBACK_NONE
     reynolds: np.ndarray | None = None
     pressure: tuple[CpCurve, ...] = ()
+    reference_chord_fraction: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         if self.loss_model not in LOSS_MODELS:
@@ -310,6 +329,10 @@ class AerodynamicLoadCase:
         if curves and len(curves) != shape[0]:
             raise ValueError("pressure must have one curve per station")
         object.__setattr__(self, "pressure", curves)
+        reference = _chord_fractions(self.reference_chord_fraction, shape[0] if shape else 1)
+        object.__setattr__(
+            self, "reference_chord_fraction",
+            None if reference is None else np.asarray(reference, dtype=np.float64))
         phi = np.asarray(self.inflow_angle_rad, dtype=np.float64)
         lift = np.asarray(self.lift_n_per_m, dtype=np.float64)
         drag = np.asarray(self.drag_n_per_m, dtype=np.float64)
@@ -327,6 +350,20 @@ class AerodynamicLoadCase:
 
     def __getattr__(self, name: str) -> Any:
         return _deprecated_alias(self, name)
+
+
+def _chord_fractions(values: Any, n: int) -> tuple[float, ...] | None:
+    """The reference point at each of ``n`` stations, or ``None`` when not stated."""
+
+    if values is None:
+        return None
+    if np.ndim(values) != 1 or len(values) != n:
+        raise ValueError("reference_chord_fraction must have one value per station")
+    fractions = tuple(_finite("reference_chord_fraction", value) for value in values)
+    if any(not 0.0 <= value <= 1.0 for value in fractions):
+        raise ValueError(
+            "reference_chord_fraction must lie between 0 (leading edge) and 1 (trailing edge)")
+    return fractions
 
 
 #: names before the blade frame B (bem 0.2): old name -> (new name, note)
@@ -370,7 +407,8 @@ def aerodynamic_load_case(
         speed is a parked rotor: no induction at any station.
     polar
         ``(aerofoil, alpha_rad) -> (Cl, Cd, Cm)``. ``Cm`` is positive nose-up.
-        The pitch moment is ``0.5 ρ W² c² Cm`` about the polar reference axis.
+        The pitch moment is ``0.5 ρ W² c² Cm`` about the polar's reference
+        point, which ``outer_shape.reference_chord_fraction`` states.
         The coefficient is taken from the polar; this solver does not replace
         it with zero.
     loss_model
@@ -501,6 +539,8 @@ def _aerodynamic_load_case(
                 pressure.curve(name, math.degrees(float(al)), float(re), float(cn))
                 for name, al, re, cn in zip(
                     outer_shape.aerofoil, alpha, reynolds, normal, strict=True))
+    fractions = outer_shape.reference_chord_fraction
+    reference = None if fractions is None else np.asarray(fractions, dtype=np.float64)
     return AerodynamicLoadCase(
         operating_point,
         r_m=values[0],
@@ -524,6 +564,7 @@ def _aerodynamic_load_case(
         fallback=fallback,
         reynolds=reynolds,
         pressure=curves,
+        reference_chord_fraction=reference,
     )
 
 

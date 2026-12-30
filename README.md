@@ -34,6 +34,8 @@ Positive twist and positive pitch rotate the nose toward the axial inflow, the s
 
 Lift and drag are the section forces perpendicular to and along the relative wind. The load case reports those magnitudes and their resultant in B: `force_X_n_per_m` (flapwise) and `force_Y_n_per_m` (edgewise). Pitch moment is per unit span, positive nose-up (a moment about `+Z`, turning the leading edge toward the suction side), and is `0.5 ρ W² c² Cm` from the polar.
 
+The force acts at, and the moment is about, the point on the chord line that the polar's `Cm` refers to. State it with `OuterShape(reference_chord_fraction=...)`: the distance from the leading edge over the chord, one value per station. In a windIO file it is each aerofoil's `aerodynamic_center`. The load case carries the same values beside the moment, and no load changes. Left out, it stays `None` on the load case: bem does not assume a quarter chord. Polars that are blended or interpolated must share one point, because bem does not move a `Cm`. `xfoil_polar` gives `Cm` about 0.25.
+
 Before B, the blade frame was labelled in the kernel's Cartesian order: `z_m`, and `x` along the chord, `y` to the suction side. `z_m` on the outer shape and the load case, and `force_x_n_per_m` and `force_y_n_per_m` on the load case, still read as deprecated aliases of `r_m`, `force_Y_n_per_m` and `force_X_n_per_m`. The outer shape is built with `r_m=`.
 
 The default balance is the steady annular momentum solution, with no tip loss, hub loss or turbulent-wake correction. `loss_model="prandtl"` applies Prandtl tip and hub loss. `loss_model="prandtl_buhl"` applies that loss and Buhl's high-induction correction. Neither is the default. Those variants need `hub_radius_m` and `tip_radius_m` on the outer shape. The loss factor at each station is stored on the load case.
@@ -152,7 +154,7 @@ case = aerodynamic_load_case(outer, point, polar)
 
 `tests/test_native_parity.py` checks the solver against the BEM the orchestrator used to carry, on uniform, pitched, sheared and yawed inflow, parked rotors, heavily loaded stations and the propeller-brake state. Station loads and rotor totals agree to a relative 1e-7.
 
-A polar may use `alpha_rad`. `Cm` is about the polar reference axis. The solver does not replace it with zero.
+A polar may use `alpha_rad`. `Cm` is about the point that `reference_chord_fraction` states. The solver does not replace it with zero.
 
 ## Licence
 

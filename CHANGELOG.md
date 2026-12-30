@@ -11,6 +11,7 @@ All notable changes to this project are listed here. The format follows
 - `finite_plate_added_mass` and its result `FinitePlateAddedMass`: the added mass of the blade's outline as one plate, with the water that flows along the span and round the tips, as matrices that serve every mode. It is an option; the strip coefficients are unchanged. R8 and V7 hold the theory and the checks against exact solutions and measured plates (#40, refs #39).
 - `thickness_ratio` on `plate_added_inertia_per_length` and `finite_plate_added_mass` corrects the added pitch inertia of thick sections. A thin plate's is 13% too heavy at 24% thickness (WL-001). `finite_plate_added_mass` requires it, as one value or one per station; pass 0 for a flat plate (#44, #47, refs #42, #46).
 - `edgewise_added_mass_per_length`: the added mass of a section moving along its chord, from its real outline. Without it edgewise frequencies in water come out too high, by 40 to 50% on a light hollow blade. It is a new function; nothing existing changes (#48, refs #45).
+- `reference_chord_fraction` on `OuterShape` and `AerodynamicLoadCase`: the point on the chord where the force acts and which the nose-up pitch moment is about, one optional value per station. The load case carries what the outer shape was given. Left out, it is `None`, and no load changes (#56, refs #55).
 
 ### Deprecated
 
