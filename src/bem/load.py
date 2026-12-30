@@ -539,6 +539,8 @@ def _aerodynamic_load_case(
                 pressure.curve(name, math.degrees(float(al)), float(re), float(cn))
                 for name, al, re, cn in zip(
                     outer_shape.aerofoil, alpha, reynolds, normal, strict=True))
+    fractions = outer_shape.reference_chord_fraction
+    reference = None if fractions is None else np.asarray(fractions, dtype=np.float64)
     return AerodynamicLoadCase(
         operating_point,
         r_m=values[0],
@@ -562,7 +564,7 @@ def _aerodynamic_load_case(
         fallback=fallback,
         reynolds=reynolds,
         pressure=curves,
-        reference_chord_fraction=outer_shape.reference_chord_fraction,
+        reference_chord_fraction=reference,
     )
 
 
